@@ -478,7 +478,29 @@ const INPUT_KEYS=['type','unit','default','min','max','tunable','values','text']
 const OUTPUT_KEYS=['type','unit','values','text'];
 const TARGET_FIELDS=['safe_pose','hover_pose','camera_pose','screw_pose'];
 const RUN_AS=['binding','steps'],BINDING_STATES=['exists','planned'];
-const SKILL_KEYS=['id','level','name','status','summary','uses','provides','type','settings','specialises','atomic','internal','inputs','outputs','needs','keeps','results_in','clears','success','failures','recovery','tries','binding','profiles'];
+const SETTING_TYPES=['float','int','string','enum','ip','url','ros_topic','path','rpm_map','xyz'];
+const SETTING_KEYS=['type','unit','min','max','values','text'];
+const IP_RE=/^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/,URL_RE=/^https?:\/\/[^\s\/]+(\/\S*)?$/,TOPIC_RE=/^\/[A-Za-z0-9_]+(\/[A-Za-z0-9_]+)*$/;
+/* Why a setting value breaks its rule (same as setting_problems in kraft2r) */
+function settingProblems(v,r,hl){
+  const out=[],lo=r.min,hi=r.max,rng=(x,a,b,w='')=>{if((isNum(a)&&x<a)||(isNum(b)&&x>b))out.push(`${w}${x} is outside [${a}, ${b}]`)};
+  if(!SETTING_TYPES.includes(r.type))return[`rule type '${r.type}' is not one of ${SETTING_TYPES.join(', ')}`];
+  if(r.type==='float'||r.type==='int'){if(!(isNum(lo)&&isNum(hi)))out.push('a number setting needs min and max');
+    if(!isNum(v)||(r.type==='int'&&!Number.isInteger(v)))out.push(r.type==='int'?'must be a whole number':'must be a number');else rng(v,lo,hi)}
+  else if(r.type==='enum'){if(!(r.values||[]).includes(v))out.push(`must be one of ${(r.values||[]).join(', ')}`)}
+  else if(r.type==='string'||r.type==='path'){if(typeof v!=='string'||!v.trim())out.push('must be a non-empty text')}
+  else if(r.type==='ip'){if(typeof v!=='string'||!IP_RE.test(v))out.push('must be an IP address like 192.168.2.13')}
+  else if(r.type==='url'){if(typeof v!=='string'||!URL_RE.test(v))out.push('must be an address like http://host:port')}
+  else if(r.type==='ros_topic'){if(typeof v!=='string'||!TOPIC_RE.test(v))out.push('must be a ROS topic like /camera/color/image_raw')}
+  else if(r.type==='rpm_map'){if(!(isNum(lo)&&isNum(hi)))out.push('an rpm_map needs min and max');
+    if(!v||typeof v!=='object'||Array.isArray(v)||!Object.keys(v).length)out.push('must be a mapping of names to speeds');
+    else for(const[k,x]of Object.entries(v)){if(!Number.isInteger(x))out.push(`${k} must be a whole number`);else{rng(x,lo,hi,`${k} = `);if(isNum(hl.tool_abs_rpm)&&Math.abs(x)>hl.tool_abs_rpm)out.push(`${k} = ${x} is above the tool limit ${hl.tool_abs_rpm}`)}}}
+  else if(r.type==='xyz'){if(!(Array.isArray(lo)&&Array.isArray(hi)&&lo.length===3&&hi.length===3))out.push('an xyz rule needs min and max as three numbers each');
+    else if(!(Array.isArray(v)&&v.length===3&&v.every(isNum)))out.push('must be three numbers [x, y, z]');
+    else v.forEach((x,i)=>rng(x,lo[i],hi[i],`${'xyz'[i]} = `))}
+  return out;
+}
+const SKILL_KEYS=['id','level','name','status','summary','uses','provides','type','settings','setting_limits','specialises','atomic','internal','inputs','outputs','needs','keeps','results_in','clears','success','failures','recovery','tries','binding','profiles'];
 const PLAN_ONLY_KEYS=['steps','run_as','reference_plan'];
 const CONDITION_KINDS=['derived','tracked','hardware','watched'];
 const ALLOWED_KINDS={needs:['derived','tracked','hardware'],keeps:['watched'],results_in:['derived','tracked'],clears:['tracked'],success:['derived','tracked']};
@@ -548,11 +570,17 @@ function validateAll(R,P){
     if(s.level===0){
       for(const k of['inputs','outputs','needs','results_in','clears','failures','recovery'])if(s[k]&&Object.keys(s[k]).length)p(`L0 resources have no ${k}`);
       if(s._steps.length)p('L0 resources have no steps');if(s._plan)p('L0 resources have no reference plan');
-      if(s._reg==='cleaning'){if(s.type!=='target_store'&&!(S[s.type]&&S[s.type].level===0))p(`type '${s.type}' must be a generic L0 resource or 'target_store'`)}
-      else if(s.settings&&Object.keys(s.settings).length)p('generic resources have no settings (they belong to the cleaning resource)');
+      const st=s.settings||{},lim=s.setting_limits||{};
+      if(s._reg==='cleaning'){if(s.type!=='target_store'&&!(S[s.type]&&S[s.type].level===0))p(`type '${s.type}' must be a generic L0 resource or 'target_store'`);
+        for(const k of Object.keys(st))if(!(k in lim))p(`setting '${k}' has no rule in setting_limits`);
+        for(const[k,r]of Object.entries(lim)){if(!(k in st)){p(`setting_limits.${k}: there is no setting '${k}'`);continue}
+          if(!r||typeof r!=='object'){p(`setting_limits.${k}: must be a mapping`);continue}
+          const bad=Object.keys(r).filter(x=>!SETTING_KEYS.includes(x));if(bad.length)p(`setting_limits.${k}: unknown keys ${bad.join(', ')}`);
+          for(const m of settingProblems(st[k],r,hl))p(`setting '${k}' = ${JSON.stringify(st[k])}: ${m}`)}}
+      else if(Object.keys(st).length||Object.keys(lim).length)p('generic resources have no settings (they belong to the cleaning resource)');
       continue;
     }
-    if((s.settings&&Object.keys(s.settings).length)||(s.provides&&s.provides.length))p('only L0 resources have settings or provides');
+    if((s.settings&&Object.keys(s.settings).length)||(s.provides&&s.provides.length)||(s.setting_limits&&Object.keys(s.setting_limits).length))p('only L0 resources have settings, setting_limits or provides');
     for(const r of s.uses||[])if(!S[r]||S[r].level!==0)p(`uses '${r}', which is not an L0 resource`);
     if(s.specialises){const b=S[s.specialises];if(!b||b._reg!=='generic'||b.level!==s.level)p(`specialises '${s.specialises}', which is not a generic skill of the same level`)}
     for(const g of Object.keys(ALLOWED_KINDS))for(const c of s[g]||[]){
@@ -793,6 +821,13 @@ function planTree(node){
   return`<div class="pline"><code>${fmt(node)}</code></div>`;
 }
 
+function allowedText(r){
+  if(!r)return'⚠ no rule';const u=r.unit?' '+r.unit:'';
+  if(r.type==='float'||r.type==='int'||r.type==='rpm_map')return`${r.min} … ${r.max}${u}${r.type==='int'?' (whole number)':''}${r.type==='rpm_map'?' each':''}`;
+  if(r.type==='enum')return r.values.join(' | ');
+  if(r.type==='xyz')return['x','y','z'].map((a,i)=>`${a} ${r.min[i]} … ${r.max[i]}`).join(', ')+u;
+  return{ip:'an IP address',url:'an address like http://host:port',ros_topic:'a ROS topic',path:'a file path',string:'any text'}[r.type]||r.type;
+}
 /* ── Card ── */
 function cardBody(s){
   let h='';
@@ -803,7 +838,8 @@ function cardBody(s){
   if(s.provides&&s.provides.length)links.push(`<div class="ppt">📦 Provides</div><div class="tags">${tg(s.provides,'ttl')}</div>`);
   links.forEach(l=>h+=`<div class="pp">${l}</div>`);
   if(s.settings&&Object.keys(s.settings).length){
-    h+=`<div class="pp full"><div class="ppt">⚙ Settings in this cell</div>${Object.entries(s.settings).map(([k,v])=>`<div class="kv"><span class="kvk">${esc(k)}</span><span class="kvv">${fmt(v)}</span></div>`).join('')}</div>`;
+    const lim=s.setting_limits||{};
+    h+=`<div class="pp full"><div class="ppt">⚙ Settings in this cell</div><div class="tblwrap"><table class="ptbl"><tr><th>name</th><th>meaning</th><th>value</th><th>allowed</th></tr>${Object.entries(s.settings).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="mean">${esc((lim[k]||{}).text||'')}</td><td>${fmt(v)}</td><td>${esc(allowedText(lim[k]))}</td></tr>`).join('')}</table></div></div>`;
   }
   const ins=Object.entries(s.inputs||{});
   if(ins.length){
@@ -1053,6 +1089,7 @@ function renderGuide(){
     <tr><td>one block</td><td>the code runs it in one go; it cannot be split into parts</td></tr>
     <tr><td>profile</td><td>a stored set of values, for example "press with 45 N for 8 s"</td></tr>
     <tr><td>preset</td><td>a named brush speed, for example "wax" = −250 turns per minute</td></tr>
+    <tr><td>settings</td><td>fixed values of a device in this cell (robot speed, IP addresses, presets). Each one has a rule with its allowed range; only the admin can change the ranges</td></tr>
     <tr><td>hard limit</td><td>a value the code never exceeds, whatever anyone asks: |Fy| ${esc(R.registry.hard_limits.fy_n)} N, total force ${esc(R.registry.hard_limits.total_force_n)} N, brush ${esc(R.registry.hard_limits.tool_abs_rpm)} rpm</td></tr>
     <tr><td>condition / failure code</td><td>short IDs for states and problems, each explained in the Vocabulary tab</td></tr></table></div>
   <div class="gcard"><h2>Where the AI planner fits in</h2>
@@ -1225,7 +1262,7 @@ function problemBox(list,blocking){
 let ED=null;
 
 /* ── Skill editor ── */
-const KEY_ORDER=['id','level','name','status','internal','atomic','specialises','type','summary','uses','provides','settings','inputs','outputs','needs','keeps','results_in','clears','success','failures','recovery','tries','profiles','binding'];
+const KEY_ORDER=['id','level','name','status','internal','atomic','specialises','type','summary','uses','provides','settings','setting_limits','inputs','outputs','needs','keeps','results_in','clears','success','failures','recovery','tries','profiles','binding'];
 const INPUT_ORDER=['type','unit','default','min','max','tunable','values','text'];
 function openSkillEditor(id){
   if(!canEdit())return;
@@ -1240,7 +1277,7 @@ function openSkillEditor(id){
     outputs:Object.entries(e.outputs||{}).map(([n,x])=>({name:n,type:x.type||'float',unit:x.unit??'',values:(x.values||[]).join(', '),text:x.text||''})),
     recovery:Object.entries(e.recovery||{}).map(([k,c])=>({key:k,chain:c.join(', ')})),
     profiles:Object.entries(e.profiles||{}).map(([n,rows])=>({name:n,rows:rows.map(r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k,showVal(v)])))})),
-    settings:e.settings?JSON.stringify(e.settings,null,2):'',
+    settings:Object.entries(e.settings||{}).map(([n,v])=>{const r=(e.setting_limits||{})[n]||{};return{name:n,value:showVal(v),type:r.type||'string',unit:r.unit||'',min:showVal(r.min),max:showVal(r.max),values:(r.values||[]).join(', '),text:r.text||'',keys:Object.keys(r)}}),
     binding:Object.fromEntries(['python','neurapy','nanotec','http'].map(k=>[k,[].concat(e.binding?.[k]??[]).join(', ')])),
     bstate:e.binding?.state||'planned'};
   drawSkillEditor();document.getElementById('edMo').classList.add('show');
@@ -1262,6 +1299,19 @@ function rowDel(list,i){ED[list].splice(i,1);drawSkillEditor()}
 function profAdd(){const name=prompt('Name of the new profile set (lowercase, e.g. dirt):');if(!name)return;ED.profiles.push({name:name.trim(),rows:[{}]});drawSkillEditor()}
 function profRowAdd(i){ED.profiles[i].rows.push({});drawSkillEditor()}
 function profRowDel(i,j){ED.profiles[i].rows.splice(j,1);if(!ED.profiles[i].rows.length)ED.profiles.splice(i,1);drawSkillEditor()}
+function settingsTable(){
+  const adm=isAdmin(),ro=adm?'':'disabled title="Only the admin can change the allowed range"';
+  const cell=(path,val,w,lock)=>`<input class="fi fi-sm" style="width:${w}" value="${esc(val??'')}" ${lock?ro:''} oninput="edSet('${path}',this.value)">`;
+  return`<div class="sdiv">⚙ Settings in this cell</div>
+  <div class="fhint" style="margin-top:0">Every setting needs a rule: its type and allowed range. ${adm?'':'Editors can change the values; only the admin can change the allowed ranges.'} Lists and maps are written as JSON, e.g. <code>[-1.4, 0.01, 0.97]</code>.</div>
+  <div class="tblwrap"><table class="etbl"><tr><th>name</th><th>meaning</th><th>value</th><th>type</th><th>unit</th><th>min</th><th>max</th><th>values (enum)</th><th></th></tr>
+  ${ED.settings.map((r,i)=>`<tr><td>${cell(`settings.${i}.name`,r.name,'150px',true)}</td><td>${cell(`settings.${i}.text`,r.text,'220px')}</td>
+    <td>${cell(`settings.${i}.value`,r.value,'170px')}</td>
+    <td><select class="fs fs-sm" ${ro} onchange="edSet('settings.${i}.type',this.value)">${opts(SETTING_TYPES,r.type)}</select></td>
+    <td>${cell(`settings.${i}.unit`,r.unit,'50px',true)}</td><td>${cell(`settings.${i}.min`,r.min,'90px',true)}</td><td>${cell(`settings.${i}.max`,r.max,'90px',true)}</td>
+    <td>${cell(`settings.${i}.values`,r.values,'120px',true)}</td><td>${adm?`<button class="btn btn-sm btn-d" onclick="rowDel('settings',${i})">✕</button>`:''}</td></tr>`).join('')}</table></div>
+  ${adm?`<button class="btn btn-sm" onclick="rowAdd('settings',{name:'',value:'',type:'float',unit:'',min:'',max:'',values:'',text:''})">＋ Setting</button>`:''}`;
+}
 function drawSkillEditor(){
   const box=document.getElementById('edBox'),top=box.parentElement.scrollTop,e=ED.e,lvl=+e.level;
   const V=R.vocabulary,condOpts=k=>Object.entries(V.conditions).filter(([,o])=>ALLOWED_KINDS[k].includes(o.kind)).map(([c,o])=>[c,`${o.text} (${o.kind})`]);
@@ -1280,7 +1330,7 @@ function drawSkillEditor(){
   if(lvl===0){
     h+=`<div class="sdiv">Device</div><div class="fr"><div><label class="fl">${ED.reg==='cleaning'?'Instance of':'Type'}</label>${ED.reg==='cleaning'?`<select class="fs" onchange="edSet('e.type',this.value)">${opts([['','—'],['target_store','target_store (a file of targets)'],...l0.filter(x=>x.id.startsWith('G-')).map(x=>[x.id,x.id+' · '+x.name])],e.type||'')}</select>`:'<div class="fhint">generic device type</div>'}</div>
       <div><label class="fl">Provides (comma separated)</label><input class="fi" value="${esc((e.provides||[]).join(', '))}" oninput="edSet('e.provides',csv(this.value))"></div></div>
-      ${ED.reg==='cleaning'?`<label class="fl">Settings in this cell (JSON)</label><textarea class="ft" oninput="edSet('settings',this.value)">${esc(ED.settings)}</textarea>`:''}`;
+      ${ED.reg==='cleaning'?settingsTable():''}`;
   }else{
     h+=`<div class="fr4" style="margin-top:.6rem"><div>${chk('e.internal',e.internal,'only inside another skill')}</div><div>${chk('e.atomic',e.atomic,'one block')}</div>
       <div><label class="fl" style="margin-top:0">Attempts (tries)</label><input class="fi" type="number" min="1" value="${esc(e.tries??1)}" oninput="edSet('e.tries',parseInt(this.value)||1)"></div>
@@ -1331,10 +1381,19 @@ function collectSkill(){
   e.id=String(e.id||'').trim();e.name=String(e.name||'').trim();e.summary=String(e.summary||'').trim();
   if(lvl===0){
     for(const k of['inputs','outputs','needs','keeps','results_in','clears','success','failures','recovery','profiles','binding','tries','internal','atomic','specialises','uses'])delete e[k];
-    if(ED.reg==='cleaning'&&ED.settings.trim()){try{e.settings=JSON.parse(ED.settings)}catch(err){e.settings='⚠ not valid JSON'}}else delete e.settings;
-    if(ED.reg==='generic')delete e.type;
+    if(ED.reg==='cleaning'&&ED.settings.length){
+      const st={},lim={};
+      ED.settings.forEach(r=>{const n=r.name.trim();if(!n)return;
+        st[n]=['float','int','xyz','rpm_map'].includes(r.type)?parseVal(r.value):r.value;
+        const x={type:r.type};if(r.unit.trim())x.unit=r.unit.trim();
+        const mn=parseVal(r.min),mx=parseVal(r.max);if(mn!==undefined)x.min=mn;if(mx!==undefined)x.max=mx;
+        if(csv(r.values).length)x.values=csv(r.values);if(r.text.trim())x.text=r.text.trim();
+        const order=[...(r.keys||[]),...SETTING_KEYS];lim[n]=Object.fromEntries([...new Set(order)].filter(k=>k in x).map(k=>[k,x[k]]))});
+      e.settings=st;e.setting_limits=lim;
+    }else{delete e.settings;delete e.setting_limits}
+    if(ED.reg==='generic'){delete e.type;delete e.settings;delete e.setting_limits}
   }else{
-    delete e.settings;delete e.provides;delete e.type;
+    delete e.settings;delete e.setting_limits;delete e.provides;delete e.type;
     const ins={};ED.inputs.forEach(r=>{if(!r.name.trim())return;const x={};
       x.type=r.type;if(r.unit.trim())x.unit=r.unit.trim();const d=parseVal(r.def);if(d!==undefined)x.default=d;
       const mn=parseVal(r.min),mx=parseVal(r.max);if(mn!==undefined)x.min=mn;if(mx!==undefined)x.max=mx;
@@ -1371,7 +1430,7 @@ function edCheck(){
         if(!entry.id||entry.id===ID_PREFIX[ED.reg])blocking.push('give the skill an ID');
         if(!entry.name)blocking.push('give the skill a name');if(!entry.summary)blocking.push('write a short summary');
         if(entry.id!==ED.oldId&&findEntry(entry.id))blocking.push(`ID ${entry.id} already exists`);
-        if(entry.settings==='⚠ not valid JSON')blocking.push('the settings are not valid JSON');
+        if(!isAdmin()&&ED.oldId){const old=findEntry(ED.oldId).e;if(JSON.stringify(old.setting_limits||{})!==JSON.stringify(entry.setting_limits||{}))blocking.push('only the admin can change the allowed ranges of settings')}
         if(ED.reg!==(ED.oldId&&findEntry(ED.oldId)?.reg)&&ED.oldId)blocking.push('moving a skill between Generic and Cleaning: delete it and add it again');
         const P2=renamedPlans(ED.oldId,entry.id);after=validateAll(registryWith(entry,ED.reg,ED.oldId),P2)}
       else if(ED.kind==='vocab')after=validateAll(vocabCandidate(),P);

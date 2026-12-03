@@ -1258,6 +1258,37 @@
           "reference_frame": "controller_world",
           "cleaning_speed_override": 0.6,
           "motion_speed_scale": 0.15
+        },
+        "setting_limits": {
+          "robot_ip": {
+            "type": "ip",
+            "text": "network address of the robot controller"
+          },
+          "dof": {
+            "type": "int",
+            "min": 7,
+            "max": 7,
+            "text": "number of joints"
+          },
+          "reference_frame": {
+            "type": "enum",
+            "values": [
+              "controller_world"
+            ],
+            "text": "coordinate frame of all poses"
+          },
+          "cleaning_speed_override": {
+            "type": "float",
+            "min": 0.1,
+            "max": 1.0,
+            "text": "robot speed while cleaning, as a fraction of full speed"
+          },
+          "motion_speed_scale": {
+            "type": "float",
+            "min": 0.01,
+            "max": 1.0,
+            "text": "speed of planned camera moves, as a fraction of full speed"
+          }
         }
       },
       {
@@ -1271,6 +1302,23 @@
           "camera_topic": "/camera/color/image_raw",
           "ros_master_uri": "http://192.168.2.14:11311",
           "timeout_s": 5.0
+        },
+        "setting_limits": {
+          "camera_topic": {
+            "type": "ros_topic",
+            "text": "ROS topic the pictures come from"
+          },
+          "ros_master_uri": {
+            "type": "url",
+            "text": "address of the ROS master on the AI PC"
+          },
+          "timeout_s": {
+            "type": "float",
+            "unit": "s",
+            "min": 1.0,
+            "max": 30.0,
+            "text": "give up if no picture arrives within this time"
+          }
         }
       },
       {
@@ -1284,6 +1332,29 @@
           "axis": "Fy",
           "hard_limit_n": 80.0,
           "total_limit_n": 140.0
+        },
+        "setting_limits": {
+          "axis": {
+            "type": "enum",
+            "values": [
+              "Fy"
+            ],
+            "text": "force direction that cleaning watches"
+          },
+          "hard_limit_n": {
+            "type": "float",
+            "unit": "N",
+            "min": 1.0,
+            "max": 80.0,
+            "text": "stop at once above this |Fy|"
+          },
+          "total_limit_n": {
+            "type": "float",
+            "unit": "N",
+            "min": 1.0,
+            "max": 140.0,
+            "text": "stop at once above this total force"
+          }
         }
       },
       {
@@ -1304,6 +1375,30 @@
             "spot": 200,
             "fast": 300
           }
+        },
+        "setting_limits": {
+          "host": {
+            "type": "ip",
+            "text": "network address of the motor drive"
+          },
+          "config": {
+            "type": "path",
+            "text": "configuration file of the motor drive"
+          },
+          "max_abs_rpm": {
+            "type": "int",
+            "unit": "rpm",
+            "min": 1,
+            "max": 2500,
+            "text": "highest brush speed the drive allows"
+          },
+          "presets": {
+            "type": "rpm_map",
+            "unit": "rpm",
+            "min": -2500,
+            "max": 2500,
+            "text": "named brush speeds (minus = other direction)"
+          }
         }
       },
       {
@@ -1315,6 +1410,12 @@
         "summary": "The measured positions of all screws and their safe poses, read from config/screws.json.",
         "settings": {
           "source": "config/screws.json"
+        },
+        "setting_limits": {
+          "source": {
+            "type": "path",
+            "text": "file with the screw positions"
+          }
         }
       },
       {
@@ -1329,6 +1430,26 @@
           "clean_label": "0000__usable",
           "dirty_label": "0001__needscleaning",
           "max_centre_offset": 0.15
+        },
+        "setting_limits": {
+          "url": {
+            "type": "url",
+            "text": "address of the classification service"
+          },
+          "clean_label": {
+            "type": "string",
+            "text": "label the classifier uses for a clean screw"
+          },
+          "dirty_label": {
+            "type": "string",
+            "text": "label the classifier uses for a dirty screw"
+          },
+          "max_centre_offset": {
+            "type": "float",
+            "min": 0.05,
+            "max": 0.5,
+            "text": "a screw counts only this close to the image centre (fraction of the width)"
+          }
         }
       },
       {
@@ -1346,6 +1467,37 @@
           ],
           "floor_z": 0.77,
           "planner": "ompl/RRTConnect"
+        },
+        "setting_limits": {
+          "scene_box_top_center": {
+            "type": "xyz",
+            "unit": "m",
+            "min": [
+              -3.0,
+              -3.0,
+              0.78
+            ],
+            "max": [
+              3.0,
+              3.0,
+              3.0
+            ],
+            "text": "top centre of the box around the cell (x, y, z); z must be above the floor"
+          },
+          "floor_z": {
+            "type": "float",
+            "unit": "m",
+            "min": 0.5,
+            "max": 1.5,
+            "text": "height of the floor in the robot frame"
+          },
+          "planner": {
+            "type": "enum",
+            "values": [
+              "ompl/RRTConnect"
+            ],
+            "text": "motion planning algorithm"
+          }
         }
       },
       {
