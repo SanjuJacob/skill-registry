@@ -5,7 +5,7 @@
       "version": "5.0",
       "generic_version": "1.1",
       "hard_limits": {
-        "fy_n": 80.0,
+        "fy_n": 65.0,
         "total_force_n": 140.0,
         "tool_abs_rpm": 2500
       }
@@ -397,7 +397,7 @@
             "unit": "N",
             "default": null,
             "min": 1.0,
-            "max": 80.0,
+            "max": 65.0,
             "text": "stop early if the tool pushes harder than this (empty = never)"
           }
         },
@@ -477,7 +477,7 @@
             "unit": "N",
             "default": null,
             "min": 1.0,
-            "max": 80.0,
+            "max": 65.0,
             "text": "stop early if the tool pushes harder than this (empty = never)"
           }
         },
@@ -1089,7 +1089,7 @@
             "unit": "N",
             "default": null,
             "min": 20.0,
-            "max": 75.0,
+            "max": 60.0,
             "tunable": true,
             "text": "how hard to press"
           },
@@ -1330,7 +1330,7 @@
         "summary": "The force sensor at the wrist, read through NeuraPy. Cleaning watches the Fy direction.",
         "settings": {
           "axis": "Fy",
-          "hard_limit_n": 80.0,
+          "hard_limit_n": 65.0,
           "total_limit_n": 140.0
         },
         "setting_limits": {
@@ -1346,7 +1346,7 @@
             "type": "float",
             "unit": "N",
             "min": 1.0,
-            "max": 80.0,
+            "max": 65.0,
             "owner": "code",
             "text": "stop at once above this |Fy| (set in press_cleaning.py)"
           },
@@ -2039,7 +2039,7 @@
             "unit": "N",
             "default": "$profile.force_n",
             "min": 20.0,
-            "max": 75.0,
+            "max": 60.0,
             "tunable": true,
             "text": "how hard the brush presses on the screw"
           },
