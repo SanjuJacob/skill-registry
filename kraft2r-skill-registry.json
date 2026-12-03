@@ -1339,21 +1339,24 @@
             "values": [
               "Fy"
             ],
-            "text": "force direction that cleaning watches"
+            "owner": "code",
+            "text": "force direction that cleaning watches (set in press_cleaning.py)"
           },
           "hard_limit_n": {
             "type": "float",
             "unit": "N",
             "min": 1.0,
             "max": 80.0,
-            "text": "stop at once above this |Fy|"
+            "owner": "code",
+            "text": "stop at once above this |Fy| (set in press_cleaning.py)"
           },
           "total_limit_n": {
             "type": "float",
             "unit": "N",
             "min": 1.0,
             "max": 140.0,
-            "text": "stop at once above this total force"
+            "owner": "code",
+            "text": "stop at once above this total force (set in press_cleaning.py)"
           }
         }
       },
@@ -1379,10 +1382,12 @@
         "setting_limits": {
           "host": {
             "type": "ip",
-            "text": "network address of the motor drive"
+            "owner": "code",
+            "text": "network address of the motor drive (set in stepper-motor-control/config.toml)"
           },
           "config": {
             "type": "path",
+            "owner": "code",
             "text": "configuration file of the motor drive"
           },
           "max_abs_rpm": {
@@ -1390,14 +1395,16 @@
             "unit": "rpm",
             "min": 1,
             "max": 2500,
-            "text": "highest brush speed the drive allows"
+            "owner": "code",
+            "text": "highest brush speed the drive allows (set in config.toml)"
           },
           "presets": {
             "type": "rpm_map",
             "unit": "rpm",
             "min": -2500,
             "max": 2500,
-            "text": "named brush speeds (minus = other direction)"
+            "owner": "code",
+            "text": "named brush speeds, minus = other direction (set in speed_control.py)"
           }
         }
       },
@@ -1438,11 +1445,13 @@
           },
           "clean_label": {
             "type": "string",
-            "text": "label the classifier uses for a clean screw"
+            "owner": "code",
+            "text": "label the classifier uses for a clean screw (set by the trained model)"
           },
           "dirty_label": {
             "type": "string",
-            "text": "label the classifier uses for a dirty screw"
+            "owner": "code",
+            "text": "label the classifier uses for a dirty screw (set by the trained model)"
           },
           "max_centre_offset": {
             "type": "float",

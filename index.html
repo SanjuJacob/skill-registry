@@ -479,7 +479,7 @@ const OUTPUT_KEYS=['type','unit','values','text'];
 const TARGET_FIELDS=['safe_pose','hover_pose','camera_pose','screw_pose'];
 const RUN_AS=['binding','steps'],BINDING_STATES=['exists','planned'];
 const SETTING_TYPES=['float','int','string','enum','ip','url','ros_topic','path','rpm_map','xyz'];
-const SETTING_KEYS=['type','unit','min','max','values','text'];
+const SETTING_KEYS=['type','unit','min','max','values','text','owner'];
 const IP_RE=/^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/,URL_RE=/^https?:\/\/[^\s\/]+(\/\S*)?$/,TOPIC_RE=/^\/[A-Za-z0-9_]+(\/[A-Za-z0-9_]+)*$/;
 /* Why a setting value breaks its rule (same as setting_problems in kraft2r) */
 function settingProblems(v,r,hl){
@@ -576,6 +576,7 @@ function validateAll(R,P){
         for(const[k,r]of Object.entries(lim)){if(!(k in st)){p(`setting_limits.${k}: there is no setting '${k}'`);continue}
           if(!r||typeof r!=='object'){p(`setting_limits.${k}: must be a mapping`);continue}
           const bad=Object.keys(r).filter(x=>!SETTING_KEYS.includes(x));if(bad.length)p(`setting_limits.${k}: unknown keys ${bad.join(', ')}`);
+          if('owner'in r&&r.owner!=='code')p(`setting_limits.${k}: owner may only be 'code'`);
           for(const m of settingProblems(st[k],r,hl))p(`setting '${k}' = ${JSON.stringify(st[k])}: ${m}`)}}
       else if(Object.keys(st).length||Object.keys(lim).length)p('generic resources have no settings (they belong to the cleaning resource)');
       continue;
@@ -839,7 +840,7 @@ function cardBody(s){
   links.forEach(l=>h+=`<div class="pp">${l}</div>`);
   if(s.settings&&Object.keys(s.settings).length){
     const lim=s.setting_limits||{};
-    h+=`<div class="pp full"><div class="ppt">⚙ Settings in this cell</div><div class="tblwrap"><table class="ptbl"><tr><th>name</th><th>meaning</th><th>value</th><th>allowed</th></tr>${Object.entries(s.settings).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="mean">${esc((lim[k]||{}).text||'')}</td><td>${fmt(v)}</td><td>${esc(allowedText(lim[k]))}</td></tr>`).join('')}</table></div></div>`;
+    h+=`<div class="pp full"><div class="ppt">⚙ Settings in this cell</div><div class="tblwrap"><table class="ptbl"><tr><th>name</th><th>meaning</th><th>value</th><th>allowed</th></tr>${Object.entries(s.settings).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="mean">${esc((lim[k]||{}).text||'')}</td><td>${fmt(v)}${(lim[k]||{}).owner==='code'?' <span class="tag" title="Decided in the robot code; shown here only">code</span>':''}</td><td>${esc(allowedText(lim[k]))}</td></tr>`).join('')}</table></div></div>`;
   }
   const ins=Object.entries(s.inputs||{});
   if(ins.length){
@@ -1277,7 +1278,7 @@ function openSkillEditor(id){
     outputs:Object.entries(e.outputs||{}).map(([n,x])=>({name:n,type:x.type||'float',unit:x.unit??'',values:(x.values||[]).join(', '),text:x.text||''})),
     recovery:Object.entries(e.recovery||{}).map(([k,c])=>({key:k,chain:c.join(', ')})),
     profiles:Object.entries(e.profiles||{}).map(([n,rows])=>({name:n,rows:rows.map(r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k,showVal(v)])))})),
-    settings:Object.entries(e.settings||{}).map(([n,v])=>{const r=(e.setting_limits||{})[n]||{};return{name:n,value:showVal(v),type:r.type||'string',unit:r.unit||'',min:showVal(r.min),max:showVal(r.max),values:(r.values||[]).join(', '),text:r.text||'',keys:Object.keys(r)}}),
+    settings:Object.entries(e.settings||{}).map(([n,v])=>{const r=(e.setting_limits||{})[n]||{};return{name:n,value:showVal(v),type:r.type||'string',unit:r.unit||'',min:showVal(r.min),max:showVal(r.max),values:(r.values||[]).join(', '),text:r.text||'',owner:r.owner,keys:Object.keys(r)}}),
     binding:Object.fromEntries(['python','neurapy','nanotec','http'].map(k=>[k,[].concat(e.binding?.[k]??[]).join(', ')])),
     bstate:e.binding?.state||'planned'};
   drawSkillEditor();document.getElementById('edMo').classList.add('show');
@@ -1303,10 +1304,10 @@ function settingsTable(){
   const adm=isAdmin(),ro=adm?'':'disabled title="Only the admin can change the allowed range"';
   const cell=(path,val,w,lock)=>`<input class="fi fi-sm" style="width:${w}" value="${esc(val??'')}" ${lock?ro:''} oninput="edSet('${path}',this.value)">`;
   return`<div class="sdiv">⚙ Settings in this cell</div>
-  <div class="fhint" style="margin-top:0">Every setting needs a rule: its type and allowed range. ${adm?'':'Editors can change the values; only the admin can change the allowed ranges.'} Lists and maps are written as JSON, e.g. <code>[-1.4, 0.01, 0.97]</code>.</div>
+  <div class="fhint" style="margin-top:0">Every setting needs a rule: its type and allowed range. Values marked <span class="tag">code</span> are decided in the robot code; they are shown here only, and kraft2r refuses a registry where they differ. ${adm?'':'Editors can change the other values; only the admin can change the allowed ranges.'} Lists and maps are written as JSON, e.g. <code>[-1.4, 0.01, 0.97]</code>.</div>
   <div class="tblwrap"><table class="etbl"><tr><th>name</th><th>meaning</th><th>value</th><th>type</th><th>unit</th><th>min</th><th>max</th><th>values (enum)</th><th></th></tr>
   ${ED.settings.map((r,i)=>`<tr><td>${cell(`settings.${i}.name`,r.name,'150px',true)}</td><td>${cell(`settings.${i}.text`,r.text,'220px')}</td>
-    <td>${cell(`settings.${i}.value`,r.value,'170px')}</td>
+    <td>${r.owner==='code'?`<input class="fi fi-sm" style="width:170px" value="${esc(r.value)}" disabled title="Set in the code. Change it there; kraft2r refuses a different value."> <span class="tag" title="Set in the code">code</span>`:cell(`settings.${i}.value`,r.value,'170px')}</td>
     <td><select class="fs fs-sm" ${ro} onchange="edSet('settings.${i}.type',this.value)">${opts(SETTING_TYPES,r.type)}</select></td>
     <td>${cell(`settings.${i}.unit`,r.unit,'50px',true)}</td><td>${cell(`settings.${i}.min`,r.min,'90px',true)}</td><td>${cell(`settings.${i}.max`,r.max,'90px',true)}</td>
     <td>${cell(`settings.${i}.values`,r.values,'120px',true)}</td><td>${adm?`<button class="btn btn-sm btn-d" onclick="rowDel('settings',${i})">✕</button>`:''}</td></tr>`).join('')}</table></div>
@@ -1387,7 +1388,7 @@ function collectSkill(){
         st[n]=['float','int','xyz','rpm_map'].includes(r.type)?parseVal(r.value):r.value;
         const x={type:r.type};if(r.unit.trim())x.unit=r.unit.trim();
         const mn=parseVal(r.min),mx=parseVal(r.max);if(mn!==undefined)x.min=mn;if(mx!==undefined)x.max=mx;
-        if(csv(r.values).length)x.values=csv(r.values);if(r.text.trim())x.text=r.text.trim();
+        if(csv(r.values).length)x.values=csv(r.values);if(r.text.trim())x.text=r.text.trim();if(r.owner)x.owner=r.owner;
         const order=[...(r.keys||[]),...SETTING_KEYS];lim[n]=Object.fromEntries([...new Set(order)].filter(k=>k in x).map(k=>[k,x[k]]))});
       e.settings=st;e.setting_limits=lim;
     }else{delete e.settings;delete e.setting_limits}
@@ -1430,6 +1431,7 @@ function edCheck(){
         if(!entry.id||entry.id===ID_PREFIX[ED.reg])blocking.push('give the skill an ID');
         if(!entry.name)blocking.push('give the skill a name');if(!entry.summary)blocking.push('write a short summary');
         if(entry.id!==ED.oldId&&findEntry(entry.id))blocking.push(`ID ${entry.id} already exists`);
+        if(ED.oldId){const old=findEntry(ED.oldId).e;for(const[k,r]of Object.entries(old.setting_limits||{}))if(r.owner==='code'&&JSON.stringify((old.settings||{})[k])!==JSON.stringify((entry.settings||{})[k]))blocking.push(`${k} is set in the code; change it there`)}
         if(!isAdmin()&&ED.oldId){const old=findEntry(ED.oldId).e;if(JSON.stringify(old.setting_limits||{})!==JSON.stringify(entry.setting_limits||{}))blocking.push('only the admin can change the allowed ranges of settings')}
         if(ED.reg!==(ED.oldId&&findEntry(ED.oldId)?.reg)&&ED.oldId)blocking.push('moving a skill between Generic and Cleaning: delete it and add it again');
         const P2=renamedPlans(ED.oldId,entry.id);after=validateAll(registryWith(entry,ED.reg,ED.oldId),P2)}
@@ -1532,10 +1534,10 @@ function openMetaEditor(){
     <div class="fr"><div><label class="fl">Registry version</label><input class="fi" value="${esc(ED.version)}" oninput="ED.version=this.value;edCheck()"></div>
     <div><label class="fl">Generic version</label><input class="fi" value="${esc(ED.gv)}" oninput="ED.gv=this.value;edCheck()"></div></div>
     <div class="sdiv">Hard limits</div>
-    <div class="fhint" style="margin-top:0">No input may allow more than these. The robot code has its own limits (80 N, 140 N, 2500 rpm) and never goes above them, whatever is written here.</div>
-    <div class="fr4"><div><label class="fl">|Fy| N</label><input class="fi" value="${esc(ED.fy)}" oninput="ED.fy=this.value;edCheck()"></div>
-    <div><label class="fl">Total force N</label><input class="fi" value="${esc(ED.tot)}" oninput="ED.tot=this.value;edCheck()"></div>
-    <div><label class="fl">Tool rpm</label><input class="fi" value="${esc(ED.rpm)}" oninput="ED.rpm=this.value;edCheck()"></div><div></div></div>
+    <div class="fhint" style="margin-top:0">No input may allow more than these. They are decided in the robot code (press_cleaning.py, the motor's config.toml), so they are shown here only; kraft2r refuses a registry where they differ.</div>
+    <div class="fr4"><div><label class="fl">|Fy| N</label><input class="fi" value="${esc(ED.fy)}" disabled></div>
+    <div><label class="fl">Total force N</label><input class="fi" value="${esc(ED.tot)}" disabled></div>
+    <div><label class="fl">Tool rpm</label><input class="fi" value="${esc(ED.rpm)}" disabled></div><div></div></div>
     <div id="edProblems"></div>
     <div class="mf"><button class="btn btn-g" onclick="closeEditor()">Cancel</button><button class="btn btn-p" id="edSave" onclick="saveMeta()">✓ Save</button></div>`;
   document.getElementById('edMo').classList.add('show');edCheck();
