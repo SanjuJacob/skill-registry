@@ -1,0 +1,2221 @@
+{
+  "format": "kraft2r-skill-registry",
+  "registry_file": {
+    "registry": {
+      "version": "5.0",
+      "generic_version": "1.1",
+      "hard_limits": {
+        "fy_n": 80.0,
+        "total_force_n": 140.0,
+        "tool_abs_rpm": 2500
+      }
+    },
+    "vocabulary": {
+      "conditions": {
+        "robot_connected": {
+          "text": "the robot is connected",
+          "kind": "hardware"
+        },
+        "robot_still": {
+          "text": "the robot is standing still",
+          "kind": "tracked"
+        },
+        "in_air": {
+          "text": "the tool is in the air",
+          "kind": "tracked"
+        },
+        "at_goal": {
+          "text": "the robot is at the goal",
+          "kind": "tracked"
+        },
+        "at_safe_pose": {
+          "text": "the robot is at the safe pose of the screw",
+          "kind": "tracked"
+        },
+        "at_camera_pose": {
+          "text": "the robot is at the camera pose of the screw",
+          "kind": "tracked"
+        },
+        "goal_reachable": {
+          "text": "the goal is reachable",
+          "kind": "hardware"
+        },
+        "path_free": {
+          "text": "the path is free of collisions",
+          "kind": "hardware"
+        },
+        "force_below_hard_limit": {
+          "text": "|Fy| stays below the hard limit",
+          "kind": "watched"
+        },
+        "total_force_below_limit": {
+          "text": "the total force stays below its limit",
+          "kind": "watched"
+        },
+        "sensor_tared": {
+          "text": "the force sensor is tared",
+          "kind": "tracked"
+        },
+        "in_contact": {
+          "text": "the tool is in contact with the screw",
+          "kind": "tracked"
+        },
+        "contact_force_reached": {
+          "text": "|Fy| reached the contact force for the hold time",
+          "kind": "tracked"
+        },
+        "dwell_completed": {
+          "text": "the force was held for the dwell time",
+          "kind": "tracked"
+        },
+        "moved_by_offset": {
+          "text": "the tool moved by the offset",
+          "kind": "tracked"
+        },
+        "tool_drive_enabled": {
+          "text": "the brush drive is enabled",
+          "kind": "hardware"
+        },
+        "tool_running": {
+          "text": "the brush runs at the set speed",
+          "kind": "tracked"
+        },
+        "tool_stopped": {
+          "text": "the brush is stopped",
+          "kind": "tracked"
+        },
+        "camera_reachable": {
+          "text": "the camera stream is reachable",
+          "kind": "hardware"
+        },
+        "image_available": {
+          "text": "an image of the screw is available",
+          "kind": "tracked"
+        },
+        "classifier_reachable": {
+          "text": "the classification service is reachable",
+          "kind": "hardware"
+        },
+        "scene_ready": {
+          "text": "the MoveIt scene is loaded",
+          "kind": "hardware"
+        },
+        "screw_known": {
+          "text": "the screw is in screws.json",
+          "kind": "derived"
+        },
+        "safe_pose_known": {
+          "text": "the screw has a safe pose",
+          "kind": "derived"
+        },
+        "plan_saved": {
+          "text": "a camera plan for the screw is saved",
+          "kind": "tracked"
+        },
+        "plan_matches_start": {
+          "text": "the robot is within 0.02 rad of the plan start",
+          "kind": "tracked"
+        },
+        "screw_state_known": {
+          "text": "the screw is classified clean or dirty",
+          "kind": "derived"
+        },
+        "screw_clean": {
+          "text": "the screw is classified clean",
+          "kind": "derived"
+        },
+        "screw_dirty": {
+          "text": "the screw is classified dirty",
+          "kind": "derived"
+        },
+        "screw_located": {
+          "text": "a screw was found near the centre of the image",
+          "kind": "derived"
+        },
+        "needs_inspection": {
+          "text": "the screw was cleaned and not inspected since",
+          "kind": "tracked"
+        },
+        "review_mode_on": {
+          "text": "a human review mode is on",
+          "kind": "derived"
+        },
+        "review_token_set": {
+          "text": "REVIEW_TOKEN is set",
+          "kind": "derived"
+        },
+        "operator_decided": {
+          "text": "the operator made a decision",
+          "kind": "tracked"
+        }
+      },
+      "failures": {
+        "goal_unreachable": {
+          "text": "the goal is not reachable"
+        },
+        "motion_failed": {
+          "text": "the motion returned an error"
+        },
+        "outside_workspace": {
+          "text": "the move would leave the allowed area around the screw"
+        },
+        "force_above_hard_limit": {
+          "text": "|Fy| went above the hard limit"
+        },
+        "total_force_above_limit": {
+          "text": "the total force went above its limit"
+        },
+        "contact_not_found": {
+          "text": "no contact within the maximum travel"
+        },
+        "contact_lost": {
+          "text": "contact was lost during the hold"
+        },
+        "max_press_depth_reached": {
+          "text": "the press went deeper than allowed"
+        },
+        "hover_ik_wrong": {
+          "text": "the hover pose IK looks wrong"
+        },
+        "stop_not_confirmed": {
+          "text": "the robot stop was not confirmed"
+        },
+        "tare_failed": {
+          "text": "taring the force sensor failed"
+        },
+        "reading_failed": {
+          "text": "a value could not be read from the robot"
+        },
+        "unknown_preset": {
+          "text": "the brush preset does not exist"
+        },
+        "rpm_out_of_range": {
+          "text": "the brush speed is outside the allowed range"
+        },
+        "drive_fault": {
+          "text": "the brush drive reported a fault"
+        },
+        "standstill_not_confirmed": {
+          "text": "the brush did not confirm standstill"
+        },
+        "capture_timeout": {
+          "text": "no image before the timeout"
+        },
+        "invalid_image": {
+          "text": "the image is not valid"
+        },
+        "request_failed": {
+          "text": "the classification request failed"
+        },
+        "state_unknown": {
+          "text": "the screw state is unknown"
+        },
+        "no_detection": {
+          "text": "no screw was found in the image"
+        },
+        "detection_off_centre": {
+          "text": "screws were found, but none near the centre of the image"
+        },
+        "model_version_changed": {
+          "text": "the classifier model changed during the run"
+        },
+        "planning_failed": {
+          "text": "camera planning failed (e.g. every yaw candidate was rejected)"
+        },
+        "plan_timeout": {
+          "text": "camera planning timed out"
+        },
+        "no_saved_plan": {
+          "text": "no saved plan matches the camera pose"
+        },
+        "joints_not_settled": {
+          "text": "the joints did not settle at the goal"
+        },
+        "no_safe_pose": {
+          "text": "the screw has no safe pose"
+        },
+        "review_timeout": {
+          "text": "no operator decision before the timeout"
+        },
+        "wrong_detection": {
+          "text": "the operator marked the detection as wrong"
+        },
+        "image_unusable_twice": {
+          "text": "the image was unusable twice"
+        },
+        "still_dirty_after_retry": {
+          "text": "the screw is still dirty after the last profile"
+        },
+        "no_profile": {
+          "text": "no cleaning profile for this contaminant"
+        },
+        "capture_failed": {
+          "text": "the camera capture failed"
+        },
+        "motion_uncertain": {
+          "text": "the outcome of the last motion is unknown; verify the robot stop"
+        },
+        "lift_off_failed": {
+          "text": "the tool was still in contact after lifting off"
+        },
+        "invalid_parameters": {
+          "text": "a value is outside its allowed range"
+        },
+        "review_failed": {
+          "text": "the operator review could not be done"
+        },
+        "setup_error": {
+          "text": "a device or service could not be set up"
+        },
+        "precondition_not_met": {
+          "text": "a precondition of the skill is not true"
+        },
+        "success_not_met": {
+          "text": "the skill ran but its success criteria are not met"
+        }
+      },
+      "actions": {
+        "ask_operator": {
+          "text": "stop and show the problem in the monitor"
+        },
+        "stop_safely": {
+          "text": "stop the run with the robot standing still"
+        },
+        "recapture_once": {
+          "text": "capture a new image at the same pose, once"
+        },
+        "quick_stop": {
+          "text": "quick stop of the brush drive"
+        }
+      },
+      "initial_state": [
+        "robot_still",
+        "in_air",
+        "tool_stopped"
+      ]
+    },
+    "generic": [
+      {
+        "id": "G-R-01",
+        "level": 0,
+        "name": "Manipulator",
+        "status": "active",
+        "summary": "The robot arm. It moves the tool, either joint by joint or in straight lines.",
+        "provides": [
+          "joint motion",
+          "Cartesian motion",
+          "speed override",
+          "TCP and payload"
+        ]
+      },
+      {
+        "id": "G-R-02",
+        "level": 0,
+        "name": "Camera",
+        "status": "active",
+        "summary": "A colour camera that takes pictures.",
+        "provides": [
+          "RGB image"
+        ]
+      },
+      {
+        "id": "G-R-03",
+        "level": 0,
+        "name": "Force-torque sensor",
+        "status": "active",
+        "summary": "Measures how hard the tool pushes, in 6 directions, at the robot's wrist.",
+        "provides": [
+          "wrench",
+          "tare"
+        ]
+      },
+      {
+        "id": "G-R-04",
+        "level": 0,
+        "name": "Rotary tool",
+        "status": "active",
+        "summary": "A spinning tool (here a brush) whose speed can be set.",
+        "provides": [
+          "set speed",
+          "stop"
+        ]
+      },
+      {
+        "id": "G-R-07",
+        "level": 0,
+        "name": "Motion planner",
+        "status": "active",
+        "summary": "Software that finds a path for the robot that does not hit anything.",
+        "provides": [
+          "collision-checked plan"
+        ]
+      },
+      {
+        "id": "G-R-08",
+        "level": 0,
+        "name": "Image classifier",
+        "status": "active",
+        "summary": "Software that looks at a picture and says what it shows (for example \"clean\" or \"dirty\").",
+        "provides": [
+          "classify image"
+        ]
+      },
+      {
+        "id": "G-MOT-01",
+        "level": 1,
+        "name": "PTP move",
+        "status": "active",
+        "summary": "Move the robot to a set of joint angles or a named pose. Each joint turns directly to its goal, so the tool does not follow a straight line.",
+        "uses": [
+          "G-R-01"
+        ],
+        "inputs": {
+          "goal": {
+            "type": "pose_or_joints",
+            "text": "where to go: joint angles or the name of a stored pose"
+          },
+          "speed": {
+            "type": "float",
+            "unit": "%",
+            "default": 10.0,
+            "min": 1.0,
+            "max": 100.0,
+            "tunable": true,
+            "text": "joint speed in percent of the maximum"
+          },
+          "acceleration": {
+            "type": "float",
+            "unit": "%",
+            "default": 10.0,
+            "min": 1.0,
+            "max": 100.0,
+            "tunable": true,
+            "text": "joint acceleration in percent of the maximum"
+          },
+          "stop_on_force": {
+            "type": "float",
+            "unit": "N",
+            "default": null,
+            "min": 1.0,
+            "max": 80.0,
+            "text": "stop early if the tool pushes harder than this (empty = never)"
+          }
+        },
+        "needs": [
+          "robot_connected",
+          "goal_reachable",
+          "path_free"
+        ],
+        "keeps": [
+          "force_below_hard_limit"
+        ],
+        "results_in": [
+          "at_goal"
+        ],
+        "success": [
+          "at_goal"
+        ],
+        "failures": [
+          "goal_unreachable",
+          "motion_failed",
+          "force_above_hard_limit"
+        ],
+        "recovery": {
+          "goal_unreachable": [
+            "ask_operator"
+          ],
+          "force_above_hard_limit": [
+            "G-MOT-07",
+            "ask_operator"
+          ],
+          "any": [
+            "G-MOT-07",
+            "ask_operator"
+          ]
+        },
+        "tries": 1,
+        "binding": {
+          "neurapy": "Robot.move_joint",
+          "python": "kraft2r.press_cleaning:_joint_move",
+          "state": "exists"
+        }
+      },
+      {
+        "id": "G-MOT-02",
+        "level": 1,
+        "name": "LIN move",
+        "status": "active",
+        "summary": "Move the tool in a straight line to a pose. It can stop as soon as it touches something (a \"guarded move\").",
+        "uses": [
+          "G-R-01"
+        ],
+        "inputs": {
+          "goal": {
+            "type": "pose",
+            "text": "the pose to reach: position and orientation of the tool"
+          },
+          "speed": {
+            "type": "float",
+            "unit": "m/s",
+            "default": 0.01,
+            "min": 0.001,
+            "max": 0.25,
+            "tunable": true,
+            "text": "tool speed along the line"
+          },
+          "acceleration": {
+            "type": "float",
+            "unit": "m/s2",
+            "default": 0.05,
+            "min": 0.01,
+            "max": 1.0,
+            "tunable": true,
+            "text": "tool acceleration along the line"
+          },
+          "stop_on_force": {
+            "type": "float",
+            "unit": "N",
+            "default": null,
+            "min": 1.0,
+            "max": 80.0,
+            "text": "stop early if the tool pushes harder than this (empty = never)"
+          }
+        },
+        "needs": [
+          "robot_connected",
+          "goal_reachable",
+          "path_free"
+        ],
+        "keeps": [
+          "force_below_hard_limit"
+        ],
+        "results_in": [
+          "at_goal"
+        ],
+        "success": [
+          "at_goal"
+        ],
+        "failures": [
+          "goal_unreachable",
+          "motion_failed",
+          "force_above_hard_limit"
+        ],
+        "recovery": {
+          "force_above_hard_limit": [
+            "G-MOT-07",
+            "G-BS-03",
+            "ask_operator"
+          ],
+          "any": [
+            "G-MOT-07",
+            "ask_operator"
+          ]
+        },
+        "tries": 1,
+        "binding": {
+          "neurapy": "Robot.move_linear",
+          "python": "kraft2r.press_cleaning:_linear_move",
+          "state": "exists"
+        }
+      },
+      {
+        "id": "G-MOT-05",
+        "level": 1,
+        "name": "Relative move",
+        "status": "active",
+        "summary": "Move the tool a short distance from where it is now, for example 2 cm to the left. Only allowed with the brush stopped and the tool in the air, and only a few centimetres at a time.",
+        "uses": [
+          "G-R-01"
+        ],
+        "inputs": {
+          "offset": {
+            "type": "offset",
+            "unit": "m",
+            "min": -0.05,
+            "max": 0.05,
+            "text": "how far to move along x, y and z (each at most 5 cm)"
+          },
+          "frame": {
+            "type": "enum",
+            "values": [
+              "base",
+              "tool"
+            ],
+            "default": "base",
+            "text": "base = directions of the robot base, tool = directions of the tool"
+          },
+          "speed": {
+            "type": "float",
+            "unit": "m/s",
+            "default": 0.01,
+            "min": 0.001,
+            "max": 0.1,
+            "tunable": true,
+            "text": "tool speed"
+          }
+        },
+        "needs": [
+          "robot_connected",
+          "in_air",
+          "tool_stopped",
+          "path_free"
+        ],
+        "keeps": [
+          "force_below_hard_limit"
+        ],
+        "results_in": [
+          "moved_by_offset"
+        ],
+        "success": [
+          "moved_by_offset"
+        ],
+        "failures": [
+          "outside_workspace",
+          "motion_failed",
+          "force_above_hard_limit"
+        ],
+        "recovery": {
+          "outside_workspace": [
+            "ask_operator"
+          ],
+          "any": [
+            "G-MOT-07",
+            "ask_operator"
+          ]
+        },
+        "tries": 1,
+        "binding": {
+          "neurapy": "Robot.move_linear",
+          "state": "planned"
+        }
+      },
+      {
+        "id": "G-MOT-07",
+        "level": 1,
+        "name": "Stop motion",
+        "status": "active",
+        "summary": "Stop the robot's current motion, slowing down in a controlled way.",
+        "uses": [
+          "G-R-01"
+        ],
+        "results_in": [
+          "robot_still"
+        ],
+        "success": [
+          "robot_still"
+        ],
+        "failures": [
+          "stop_not_confirmed"
+        ],
+        "recovery": {
+          "stop_not_confirmed": [
+            "ask_operator"
+          ]
+        },
+        "tries": 1,
+        "binding": {
+          "neurapy": "Robot.terminate_current_motion",
+          "state": "exists"
+        }
+      },
+      {
+        "id": "G-SNS-03",
+        "level": 1,
+        "name": "Read robot position",
+        "status": "draft",
+        "summary": "Read where the robot is now, as joint angles and as the pose of the tool.",
+        "uses": [
+          "G-R-01"
+        ],
+        "outputs": {
+          "joints": {
+            "type": "joints",
+            "unit": "rad",
+            "text": "the 7 joint angles"
+          },
+          "tool_pose": {
+            "type": "pose",
+            "unit": "m",
+            "text": "position (x, y, z) and orientation of the tool"
+          }
+        },
+        "needs": [
+          "robot_connected"
+        ],
+        "failures": [
+          "reading_failed"
+        ],
+        "recovery": {
+          "any": [
+            "ask_operator"
+          ]
+        },
+        "tries": 1,
+        "binding": {
+          "python": "kraft2r.robot:NeuraRobotAdapter.current_position",
+          "state": "planned"
+        }
+      },
+      {
+        "id": "G-FRC-01",
+        "level": 1,
+        "name": "Tare force sensor",
+        "status": "active",
+        "summary": "Set the force sensor to zero while the tool is in the air, so that later readings show only the contact force.",
+        "uses": [
+          "G-R-03"
+        ],
+        "inputs": {
+          "settle_time": {
+            "type": "float",
+            "unit": "s",
+            "default": 0.5,
+            "min": 0.1,
+            "max": 2.0,
+            "text": "how long to wait for the arm to settle before zeroing"
+          }
+        },
+        "needs": [
+          "in_air",
+          "robot_still"
+        ],
+        "results_in": [
+          "sensor_tared"
+        ],
+        "success": [
+          "sensor_tared"
+        ],
+        "failures": [
+          "tare_failed"
+        ],
+        "recovery": {
+          "tare_failed": [
+            "G-FRC-01",
+            "ask_operator"
+          ]
+        },
+        "tries": 1,
+        "binding": {
+          "neurapy": "Robot.tare_fts",
+          "python": "kraft2r.wax_cleaning:_tare_force_sensor",
+          "state": "exists"
+        }
+      },
+      {
+        "id": "G-FRC-02",
+        "level": 1,
+        "name": "Read force",
+        "status": "draft",
+        "summary": "Read the force and torque on the tool right now.",
+        "uses": [
+          "G-R-03"
+        ],
+        "inputs": {
+          "average_over": {
+            "type": "float",
+            "unit": "s",
+            "default": 0.1,
+            "min": 0.0,
+            "max": 1.0,
+            "text": "average the readings over this time to smooth out noise"
+          }
+        },
+        "outputs": {
+          "force": {
+            "type": "wrench",
+            "unit": "N",
+            "text": "force along x, y and z (Fy is the pressing direction)"
+          },
+          "torque": {
+            "type": "wrench",
+            "unit": "Nm",
+            "text": "torque around x, y and z"
+          }
+        },
+        "needs": [
+          "robot_connected"
+        ],
+        "failures": [
+          "reading_failed"
+        ],
+        "recovery": {
+          "any": [
+            "ask_operator"
+          ]
+        },
+        "tries": 1,
+        "binding": {
+          "neurapy": "Robot.get_tcp_wrench",
+          "state": "planned"
+        }
+      },
+      {
+        "id": "G-TOOL-01",
+        "level": 1,
+        "name": "Tool speed",
+        "status": "active",
+        "summary": "Start the spinning tool at a named preset or a speed in rpm. Returns once the speed is reached.",
+        "uses": [
+          "G-R-04"
+        ],
+        "inputs": {
+          "speed": {
+            "type": "preset_or_rpm",
+            "unit": "rpm",
+            "default": null,
+            "min": -2500,
+            "max": 2500,
+            "tunable": true,
+            "text": "a preset name or a speed in turns per minute (minus = other direction)"
+          }
+        },
+        "needs": [
+          "tool_drive_enabled"
+        ],
+        "results_in": [
+          "tool_running"
+        ],
+        "clears": [
+          "tool_stopped"
+        ],
+        "success": [
+          "tool_running"
+        ],
+        "failures": [
+          "unknown_preset",
+          "rpm_out_of_range",
+          "drive_fault"
+        ],
+        "recovery": {
+          "drive_fault": [
+            "G-TOOL-02",
+            "ask_operator"
+          ],
+          "any": [
+            "ask_operator"
+          ]
+        },
+        "tries": 1,
+        "binding": {
+          "nanotec": "MotorController.set_speed",
+          "python": "kraft2r.wax_cleaning:_start_brush",
+          "state": "exists"
+        }
+      },
+      {
+        "id": "G-TOOL-02",
+        "level": 1,
+        "name": "Tool stop",
+        "status": "active",
+        "summary": "Slow the spinning tool down to a stop. The drive stays switched on.",
+        "uses": [
+          "G-R-04"
+        ],
+        "needs": [
+          "tool_drive_enabled"
+        ],
+        "results_in": [
+          "tool_stopped"
+        ],
+        "clears": [
+          "tool_running"
+        ],
+        "success": [
+          "tool_stopped"
+        ],
+        "failures": [
+          "standstill_not_confirmed"
+        ],
+        "recovery": {
+          "standstill_not_confirmed": [
+            "quick_stop",
+            "ask_operator"
+          ]
+        },
+        "tries": 1,
+        "binding": {
+          "nanotec": "MotorController.pause",
+          "state": "exists"
+        }
+      },
+      {
+        "id": "G-SNS-01",
+        "level": 1,
+        "name": "Capture image",
+        "status": "active",
+        "summary": "Take one colour picture with the camera at the robot's current position.",
+        "uses": [
+          "G-R-02"
+        ],
+        "inputs": {
+          "timeout": {
+            "type": "float",
+            "unit": "s",
+            "default": 5.0,
+            "min": 1.0,
+            "max": 30.0,
+            "text": "give up if no picture arrives within this time"
+          }
+        },
+        "outputs": {
+          "image": {
+            "type": "image",
+            "text": "the picture (JPEG)"
+          }
+        },
+        "needs": [
+          "camera_reachable",
+          "robot_still"
+        ],
+        "results_in": [
+          "image_available"
+        ],
+        "success": [
+          "image_available"
+        ],
+        "failures": [
+          "capture_timeout",
+          "invalid_image"
+        ],
+        "recovery": {
+          "any": [
+            "G-SNS-01",
+            "ask_operator"
+          ]
+        },
+        "tries": 1,
+        "binding": {
+          "python": "kraft2r.robot:NeuraRobotAdapter.capture_screw_image",
+          "state": "exists"
+        }
+      },
+      {
+        "id": "G-SNS-02",
+        "level": 1,
+        "name": "Classify image",
+        "status": "active",
+        "summary": "Send a picture to the image classifier and get back what it shows.",
+        "uses": [
+          "G-R-08"
+        ],
+        "inputs": {
+          "image": {
+            "type": "image",
+            "text": "the picture to classify"
+          }
+        },
+        "outputs": {
+          "state": {
+            "type": "enum",
+            "values": [
+              "clean",
+              "dirty",
+              "unknown"
+            ],
+            "text": "the result as a state"
+          },
+          "label": {
+            "type": "string",
+            "text": "the classifier's own label, empty if nothing was found"
+          },
+          "detection_count": {
+            "type": "int",
+            "text": "how many objects were found in the picture"
+          }
+        },
+        "needs": [
+          "image_available",
+          "classifier_reachable"
+        ],
+        "results_in": [
+          "screw_state_known"
+        ],
+        "success": [
+          "screw_state_known"
+        ],
+        "failures": [
+          "request_failed",
+          "state_unknown"
+        ],
+        "recovery": {
+          "any": [
+            "ask_operator"
+          ]
+        },
+        "tries": 1,
+        "binding": {
+          "http": "POST /v1/classify",
+          "python": "kraft2r.classification:FastApiClassificationService.classify",
+          "state": "exists"
+        }
+      },
+      {
+        "id": "G-SYS-01",
+        "level": 1,
+        "name": "Wait",
+        "status": "draft",
+        "summary": "Do nothing for a set time, for example to let the arm settle.",
+        "inputs": {
+          "duration": {
+            "type": "float",
+            "unit": "s",
+            "default": 1.0,
+            "min": 0.1,
+            "max": 30.0,
+            "text": "how long to wait"
+          }
+        },
+        "tries": 1,
+        "binding": {
+          "python": "time:sleep",
+          "state": "planned"
+        }
+      },
+      {
+        "id": "G-BS-01",
+        "level": 2,
+        "name": "Approach until contact",
+        "status": "active",
+        "internal": true,
+        "summary": "Move to a point just above the screw, then go down slowly in a straight line until the brush touches the screw.",
+        "uses": [
+          "G-R-01",
+          "G-R-03"
+        ],
+        "inputs": {
+          "target": {
+            "type": "screw_id",
+            "text": "which screw"
+          },
+          "hover_offset": {
+            "type": "float",
+            "unit": "m",
+            "default": 0.015,
+            "min": 0.005,
+            "max": 0.05,
+            "tunable": true,
+            "text": "height above the screw where the slow descent starts"
+          },
+          "guard_force": {
+            "type": "float",
+            "unit": "N",
+            "default": 15.0,
+            "min": 5.0,
+            "max": 30.0,
+            "text": "stop the move to the hover point if the force goes above this"
+          },
+          "contact_force": {
+            "type": "float",
+            "unit": "N",
+            "default": 8.0,
+            "min": 2.0,
+            "max": 20.0,
+            "tunable": true,
+            "text": "force that counts as touching the screw"
+          },
+          "contact_hold": {
+            "type": "float",
+            "unit": "s",
+            "default": 0.05,
+            "min": 0.01,
+            "max": 0.5,
+            "text": "the contact force must last this long to count"
+          },
+          "descend_speed": {
+            "type": "float",
+            "unit": "m/s",
+            "default": 0.005,
+            "min": 0.001,
+            "max": 0.01,
+            "tunable": true,
+            "text": "speed of the slow descent"
+          }
+        },
+        "needs": [
+          "sensor_tared",
+          "safe_pose_known"
+        ],
+        "keeps": [
+          "force_below_hard_limit",
+          "total_force_below_limit"
+        ],
+        "results_in": [
+          "in_contact",
+          "contact_force_reached"
+        ],
+        "clears": [
+          "in_air"
+        ],
+        "success": [
+          "contact_force_reached"
+        ],
+        "failures": [
+          "hover_ik_wrong",
+          "contact_not_found",
+          "force_above_hard_limit",
+          "motion_failed"
+        ],
+        "recovery": {
+          "any": [
+            "G-TOOL-02",
+            "G-BS-03",
+            "ask_operator"
+          ]
+        },
+        "tries": 1,
+        "binding": {
+          "python": [
+            "kraft2r.press_cleaning:_hover_joints",
+            "kraft2r.press_cleaning:_descend_until_touch"
+          ],
+          "state": "exists"
+        }
+      },
+      {
+        "id": "G-BS-02",
+        "level": 2,
+        "name": "Press and hold",
+        "status": "active",
+        "internal": true,
+        "atomic": true,
+        "summary": "Press the brush onto the screw with a set force and hold it for a set time. A safety check reads the force 100 times a second and stops at once above the hard limit.",
+        "uses": [
+          "G-R-01",
+          "G-R-03"
+        ],
+        "inputs": {
+          "force": {
+            "type": "float",
+            "unit": "N",
+            "default": null,
+            "min": 20.0,
+            "max": 75.0,
+            "tunable": true,
+            "text": "how hard to press"
+          },
+          "dwell": {
+            "type": "float",
+            "unit": "s",
+            "default": null,
+            "min": 2.0,
+            "max": 30.0,
+            "tunable": true,
+            "text": "how long to hold the force"
+          },
+          "press_speed": {
+            "type": "float",
+            "unit": "m/s",
+            "default": 0.001,
+            "min": 0.0005,
+            "max": 0.005,
+            "text": "speed while pressing down"
+          },
+          "topup_band": {
+            "type": "float",
+            "unit": "N",
+            "default": 5.0,
+            "min": 1.0,
+            "max": 10.0,
+            "text": "push again if the force drops this far below the target"
+          },
+          "repress_tolerance": {
+            "type": "float",
+            "unit": "N",
+            "default": 3.0,
+            "min": 1.0,
+            "max": 10.0,
+            "text": "lift and press again if the force goes this far above the target"
+          },
+          "repress_lift": {
+            "type": "float",
+            "unit": "m",
+            "default": 0.007,
+            "min": 0.002,
+            "max": 0.02,
+            "text": "how far to lift before pressing again"
+          },
+          "repress_air_max": {
+            "type": "float",
+            "unit": "N",
+            "default": 10.0,
+            "min": 2.0,
+            "max": 20.0,
+            "text": "the force must fall below this while lifted"
+          },
+          "max_press_depth": {
+            "type": "float",
+            "unit": "m",
+            "default": 0.015,
+            "min": 0.001,
+            "max": 0.025,
+            "text": "never press deeper than this"
+          }
+        },
+        "needs": [
+          "in_contact"
+        ],
+        "keeps": [
+          "force_below_hard_limit",
+          "total_force_below_limit"
+        ],
+        "results_in": [
+          "dwell_completed"
+        ],
+        "success": [
+          "dwell_completed"
+        ],
+        "failures": [
+          "force_above_hard_limit",
+          "total_force_above_limit",
+          "contact_lost",
+          "max_press_depth_reached"
+        ],
+        "recovery": {
+          "any": [
+            "G-TOOL-02",
+            "G-BS-03",
+            "ask_operator"
+          ]
+        },
+        "tries": 1,
+        "binding": {
+          "python": [
+            "kraft2r.press_cleaning:_press_to_force",
+            "kraft2r.press_cleaning:_hold",
+            "kraft2r.press_cleaning:_repress"
+          ],
+          "state": "exists"
+        }
+      },
+      {
+        "id": "G-BS-03",
+        "level": 2,
+        "name": "Retract",
+        "status": "active",
+        "internal": true,
+        "summary": "Lift the tool straight up, away from the screw.",
+        "uses": [
+          "G-R-01"
+        ],
+        "inputs": {
+          "distance": {
+            "type": "float",
+            "unit": "m",
+            "default": 0.01,
+            "min": 0.005,
+            "max": 0.05,
+            "tunable": true,
+            "text": "how far to lift"
+          },
+          "speed": {
+            "type": "float",
+            "unit": "m/s",
+            "default": 0.01,
+            "min": 0.001,
+            "max": 0.05,
+            "text": "lifting speed"
+          }
+        },
+        "needs": [
+          "robot_connected"
+        ],
+        "results_in": [
+          "in_air",
+          "moved_by_offset"
+        ],
+        "clears": [
+          "in_contact"
+        ],
+        "success": [
+          "moved_by_offset"
+        ],
+        "failures": [
+          "motion_failed"
+        ],
+        "recovery": {
+          "any": [
+            "ask_operator"
+          ]
+        },
+        "tries": 1,
+        "binding": {
+          "python": "kraft2r.press_cleaning:_lift",
+          "state": "exists"
+        }
+      }
+    ],
+    "cleaning": [
+      {
+        "id": "C-R-01",
+        "level": 0,
+        "name": "MAiRA L",
+        "status": "active",
+        "type": "G-R-01",
+        "summary": "The 7-joint robot arm in this cell, controlled with NeuraPy over Ethernet.",
+        "settings": {
+          "robot_ip": "192.168.2.13",
+          "dof": 7,
+          "reference_frame": "controller_world",
+          "cleaning_speed_override": 0.6,
+          "motion_speed_scale": 0.15
+        }
+      },
+      {
+        "id": "C-R-02",
+        "level": 0,
+        "name": "Wrist camera",
+        "status": "active",
+        "type": "G-R-02",
+        "summary": "The camera on the robot's wrist. Pictures come over ROS 1 from the AI PC.",
+        "settings": {
+          "camera_topic": "/camera/color/image_raw",
+          "ros_master_uri": "http://192.168.2.14:11311",
+          "timeout_s": 5.0
+        }
+      },
+      {
+        "id": "C-R-03",
+        "level": 0,
+        "name": "Wrist F/T sensor",
+        "status": "active",
+        "type": "G-R-03",
+        "summary": "The force sensor at the wrist, read through NeuraPy. Cleaning watches the Fy direction.",
+        "settings": {
+          "axis": "Fy",
+          "hard_limit_n": 80.0,
+          "total_limit_n": 140.0
+        }
+      },
+      {
+        "id": "C-R-04",
+        "level": 0,
+        "name": "Brush motor",
+        "status": "active",
+        "type": "G-R-04",
+        "summary": "The motor (Nanotec C5-E) that spins the cleaning brush.",
+        "settings": {
+          "host": "192.168.2.100",
+          "config": "stepper-motor-control/config.toml",
+          "max_abs_rpm": 2500,
+          "presets": {
+            "dirt": 60,
+            "wax": -250,
+            "rinse": 30,
+            "spot": 200,
+            "fast": 300
+          }
+        }
+      },
+      {
+        "id": "C-R-05",
+        "level": 0,
+        "name": "Screw targets",
+        "status": "active",
+        "type": "target_store",
+        "summary": "The measured positions of all screws and their safe poses, read from config/screws.json.",
+        "settings": {
+          "source": "config/screws.json"
+        }
+      },
+      {
+        "id": "C-R-06",
+        "level": 0,
+        "name": "Screw classification service",
+        "status": "active",
+        "type": "G-R-08",
+        "summary": "The service that finds screws in a picture (YOLO) and says whether each one is clean or dirty. It also runs the operator monitor.",
+        "settings": {
+          "url": "http://localhost:8000",
+          "clean_label": "0000__usable",
+          "dirty_label": "0001__needscleaning",
+          "max_centre_offset": 0.15
+        }
+      },
+      {
+        "id": "C-R-07",
+        "level": 0,
+        "name": "MoveIt scene",
+        "status": "active",
+        "type": "G-R-07",
+        "summary": "A 3D model of the cell (floor at 0.77 m, mounting wall, tool, surrounding box) that the motion planner uses to avoid collisions.",
+        "settings": {
+          "scene_box_top_center": [
+            -1.449074,
+            0.013403,
+            0.96795
+          ],
+          "floor_z": 0.77,
+          "planner": "ompl/RRTConnect"
+        }
+      },
+      {
+        "id": "C-M-101",
+        "level": 1,
+        "name": "Plan camera pose",
+        "status": "verified",
+        "summary": "Work out a robot position from which the camera looks straight at a screw, with a collision-free path to it, and save that path. The robot does not move yet.",
+        "uses": [
+          "C-R-01",
+          "C-R-02",
+          "C-R-05",
+          "C-R-07"
+        ],
+        "inputs": {
+          "target": {
+            "type": "screw_id",
+            "text": "which screw"
+          },
+          "camera_distance": {
+            "type": "float",
+            "unit": "m",
+            "default": 0.2,
+            "min": 0.15,
+            "max": 0.3,
+            "tunable": true,
+            "text": "distance between camera and screw"
+          },
+          "yaw_step": {
+            "type": "float",
+            "unit": "deg",
+            "default": 15.0,
+            "min": 1.0,
+            "max": 90.0,
+            "text": "the planner tries camera rotations in steps of this angle"
+          },
+          "plan_timeout": {
+            "type": "float",
+            "unit": "s",
+            "default": 600.0,
+            "min": 60.0,
+            "max": 1800.0,
+            "text": "give up planning after this time"
+          }
+        },
+        "outputs": {
+          "camera_joints": {
+            "type": "joints",
+            "unit": "rad",
+            "text": "the joint angles of the camera pose"
+          }
+        },
+        "needs": [
+          "scene_ready",
+          "screw_known"
+        ],
+        "results_in": [
+          "plan_saved"
+        ],
+        "success": [
+          "plan_saved"
+        ],
+        "failures": [
+          "planning_failed",
+          "plan_timeout"
+        ],
+        "recovery": {
+          "planning_failed": [
+            "ask_operator"
+          ],
+          "plan_timeout": [
+            "ask_operator"
+          ]
+        },
+        "tries": 1,
+        "binding": {
+          "python": "kraft2r.robot:NeuraRobotAdapter.camera_pose",
+          "state": "exists"
+        }
+      },
+      {
+        "id": "C-M-102",
+        "level": 1,
+        "name": "Move to camera pose",
+        "status": "verified",
+        "summary": "Move to the planned camera pose: along the saved collision-free path, or, when the robot is already close after cleaning, with one direct joint move.",
+        "uses": [
+          "C-R-01"
+        ],
+        "inputs": {
+          "approach": {
+            "type": "enum",
+            "values": [
+              "along_plan",
+              "direct"
+            ],
+            "default": "along_plan",
+            "text": "along_plan = follow the saved path, direct = one joint move"
+          },
+          "speed": {
+            "type": "float",
+            "unit": "%",
+            "default": 10.0,
+            "min": 1.0,
+            "max": 30.0,
+            "text": "speed in percent of the maximum"
+          },
+          "start_tolerance": {
+            "type": "float",
+            "unit": "rad",
+            "default": 0.02,
+            "min": 0.001,
+            "max": 0.1,
+            "text": "the robot must be this close to the start of the saved path"
+          },
+          "goal_tolerance": {
+            "type": "float",
+            "unit": "rad",
+            "default": 0.005,
+            "min": 0.001,
+            "max": 0.05,
+            "text": "the move counts as done within this distance of the goal"
+          }
+        },
+        "needs": [
+          "plan_saved",
+          "plan_matches_start"
+        ],
+        "results_in": [
+          "at_camera_pose"
+        ],
+        "success": [
+          "at_camera_pose"
+        ],
+        "failures": [
+          "no_saved_plan",
+          "joints_not_settled",
+          "motion_failed",
+          "motion_uncertain"
+        ],
+        "recovery": {
+          "no_saved_plan": [
+            "C-M-101"
+          ],
+          "motion_uncertain": [
+            "G-MOT-07",
+            "ask_operator"
+          ],
+          "any": [
+            "ask_operator"
+          ]
+        },
+        "tries": 1,
+        "binding": {
+          "python": [
+            "kraft2r.robot:NeuraRobotAdapter.move_to_screw_along_waypoints",
+            "kraft2r.robot:NeuraRobotAdapter.move_to_safe_pose"
+          ],
+          "state": "exists"
+        }
+      },
+      {
+        "id": "C-T-101",
+        "level": 1,
+        "name": "Brush preset",
+        "status": "verified",
+        "specialises": "G-TOOL-01",
+        "summary": "Start the cleaning brush with a named preset (such as \"wax\") or a speed in rpm.",
+        "uses": [
+          "C-R-04"
+        ],
+        "inputs": {
+          "preset": {
+            "type": "preset_or_rpm",
+            "unit": "rpm",
+            "default": "wax",
+            "min": -2500,
+            "max": 2500,
+            "tunable": true,
+            "values": [
+              "dirt",
+              "wax",
+              "rinse",
+              "spot",
+              "fast"
+            ],
+            "text": "a preset name or a speed in turns per minute"
+          }
+        },
+        "needs": [
+          "tool_drive_enabled"
+        ],
+        "results_in": [
+          "tool_running"
+        ],
+        "clears": [
+          "tool_stopped"
+        ],
+        "success": [
+          "tool_running"
+        ],
+        "failures": [
+          "unknown_preset",
+          "rpm_out_of_range",
+          "drive_fault"
+        ],
+        "recovery": {
+          "drive_fault": [
+            "G-TOOL-02",
+            "ask_operator"
+          ],
+          "any": [
+            "ask_operator"
+          ]
+        },
+        "tries": 1,
+        "binding": {
+          "python": "kraft2r.wax_cleaning:_start_brush",
+          "state": "exists"
+        }
+      },
+      {
+        "id": "C-S-101",
+        "level": 1,
+        "name": "Classify screw image",
+        "status": "verified",
+        "specialises": "G-SNS-02",
+        "summary": "Ask the classification service about a picture. It looks at the screw closest to the centre and says clean, dirty, or unknown.",
+        "uses": [
+          "C-R-06"
+        ],
+        "inputs": {
+          "target": {
+            "type": "screw_id",
+            "text": "which screw the picture shows"
+          },
+          "max_centre_offset": {
+            "type": "float",
+            "default": "$settings.C-R-06.max_centre_offset",
+            "min": 0.05,
+            "max": 0.5,
+            "text": "a screw counts only if it is this close to the centre (fraction of the image width)"
+          }
+        },
+        "outputs": {
+          "state": {
+            "type": "enum",
+            "values": [
+              "clean",
+              "dirty",
+              "unknown"
+            ],
+            "text": "the result"
+          },
+          "label": {
+            "type": "string",
+            "text": "the classifier's own label, empty if no screw was near the centre"
+          },
+          "detection_count": {
+            "type": "int",
+            "text": "how many screws were found in the picture"
+          }
+        },
+        "needs": [
+          "image_available",
+          "classifier_reachable"
+        ],
+        "results_in": [
+          "screw_state_known"
+        ],
+        "success": [
+          "screw_state_known"
+        ],
+        "failures": [
+          "request_failed",
+          "state_unknown",
+          "model_version_changed"
+        ],
+        "recovery": {
+          "state_unknown": [
+            "ask_operator"
+          ],
+          "any": [
+            "ask_operator"
+          ]
+        },
+        "tries": 1,
+        "binding": {
+          "python": "kraft2r.inspection:assess_screw",
+          "state": "exists"
+        }
+      },
+      {
+        "id": "C-S-102",
+        "level": 1,
+        "name": "Locate screw in image",
+        "status": "draft",
+        "summary": "Find where the screw is in a picture: how far it is from the image centre and in which direction. With this, a planner can move the camera so the screw ends up in the centre. Needs the box positions from the classification service.",
+        "uses": [
+          "C-R-06"
+        ],
+        "inputs": {
+          "target": {
+            "type": "screw_id",
+            "text": "which screw to look for"
+          }
+        },
+        "outputs": {
+          "found": {
+            "type": "bool",
+            "text": "true if at least one screw is in the picture"
+          },
+          "offset_x": {
+            "type": "float",
+            "text": "how far the nearest screw is right (+) or left (-) of the centre, as a fraction of the image width"
+          },
+          "offset_y": {
+            "type": "float",
+            "text": "how far the nearest screw is below (+) or above (-) the centre, as a fraction of the image height"
+          },
+          "detection_count": {
+            "type": "int",
+            "text": "how many screws were found"
+          }
+        },
+        "needs": [
+          "image_available",
+          "classifier_reachable"
+        ],
+        "results_in": [
+          "screw_located"
+        ],
+        "success": [
+          "screw_located"
+        ],
+        "failures": [
+          "request_failed",
+          "no_detection",
+          "detection_off_centre"
+        ],
+        "recovery": {
+          "any": [
+            "ask_operator"
+          ]
+        },
+        "tries": 1,
+        "binding": {
+          "http": "POST /v1/classify",
+          "state": "planned"
+        }
+      },
+      {
+        "id": "C-BS-201",
+        "level": 2,
+        "name": "Operator review",
+        "status": "verified",
+        "summary": "Show the result in the monitor and wait for a person to confirm or correct it.",
+        "uses": [
+          "C-R-06"
+        ],
+        "inputs": {
+          "mode": {
+            "type": "enum",
+            "values": [
+              "off",
+              "on_the_loop",
+              "in_the_loop"
+            ],
+            "default": "off",
+            "text": "off = no review, on_the_loop = only on doubtful results, in_the_loop = every result"
+          },
+          "timeout": {
+            "type": "float",
+            "unit": "s",
+            "default": 30.0,
+            "min": 5.0,
+            "max": 300.0,
+            "text": "stop safely if nobody decides within this time"
+          }
+        },
+        "outputs": {
+          "decision": {
+            "type": "enum",
+            "values": [
+              "confirm",
+              "correct",
+              "unusable_image",
+              "wrong_detection"
+            ],
+            "text": "what the operator decided"
+          }
+        },
+        "needs": [
+          "screw_state_known",
+          "review_token_set"
+        ],
+        "results_in": [
+          "operator_decided"
+        ],
+        "success": [
+          "operator_decided"
+        ],
+        "failures": [
+          "review_timeout",
+          "review_failed",
+          "wrong_detection",
+          "image_unusable_twice"
+        ],
+        "recovery": {
+          "any": [
+            "stop_safely"
+          ]
+        },
+        "tries": 1,
+        "binding": {
+          "python": "kraft2r.review:HttpReviewer.review",
+          "state": "exists"
+        }
+      },
+      {
+        "id": "C-301",
+        "level": 3,
+        "name": "Inspect screw",
+        "status": "verified",
+        "summary": "Look at one screw: plan the camera position, move there, take a picture and have it classified as clean or dirty.",
+        "uses": [
+          "C-R-01",
+          "C-R-02",
+          "C-R-06"
+        ],
+        "inputs": {
+          "target": {
+            "type": "screw_id",
+            "text": "which screw"
+          },
+          "approach": {
+            "type": "enum",
+            "values": [
+              "along_plan",
+              "direct"
+            ],
+            "default": "along_plan",
+            "text": "along_plan = follow the saved path (first look), direct = one joint move (after cleaning)"
+          }
+        },
+        "outputs": {
+          "state": {
+            "type": "enum",
+            "values": [
+              "clean",
+              "dirty"
+            ],
+            "text": "the inspection result"
+          }
+        },
+        "needs": [
+          "scene_ready",
+          "robot_connected",
+          "screw_known"
+        ],
+        "results_in": [
+          "screw_state_known",
+          "at_camera_pose",
+          "image_available"
+        ],
+        "clears": [
+          "needs_inspection"
+        ],
+        "success": [
+          "screw_state_known"
+        ],
+        "failures": [
+          "planning_failed",
+          "plan_timeout",
+          "no_saved_plan",
+          "joints_not_settled",
+          "motion_failed",
+          "motion_uncertain",
+          "capture_timeout",
+          "capture_failed",
+          "invalid_image",
+          "request_failed",
+          "model_version_changed",
+          "state_unknown",
+          "review_timeout",
+          "review_failed",
+          "wrong_detection",
+          "image_unusable_twice",
+          "invalid_parameters"
+        ],
+        "recovery": {
+          "motion_uncertain": [
+            "G-MOT-07",
+            "ask_operator"
+          ],
+          "any": [
+            "ask_operator"
+          ]
+        },
+        "tries": 1,
+        "binding": {
+          "python": "kraft2r.inspection:inspect_screw_skill",
+          "state": "exists"
+        }
+      },
+      {
+        "id": "C-302",
+        "level": 3,
+        "name": "Clean screw",
+        "status": "verified",
+        "summary": "Clean one screw: go to its safe pose, start the brush, press the brush on the screw with a set force for a set time, stop the brush, lift off and go back to the camera pose. If the force gets too high, it stops the brush and lifts off by itself before it reports the problem.",
+        "uses": [
+          "C-R-01",
+          "C-R-03",
+          "C-R-04",
+          "C-R-05"
+        ],
+        "inputs": {
+          "target": {
+            "type": "screw_id",
+            "text": "which screw"
+          },
+          "profile": {
+            "type": "profile_ref",
+            "default": "wax[0]",
+            "text": "a stored set of values (force, time, brush speed) to start from"
+          },
+          "force": {
+            "type": "float",
+            "unit": "N",
+            "default": "$profile.force_n",
+            "min": 20.0,
+            "max": 75.0,
+            "tunable": true,
+            "text": "how hard the brush presses on the screw"
+          },
+          "dwell": {
+            "type": "float",
+            "unit": "s",
+            "default": "$profile.dwell_s",
+            "min": 2.0,
+            "max": 30.0,
+            "tunable": true,
+            "text": "how long the brush presses"
+          },
+          "brush": {
+            "type": "preset_or_rpm",
+            "unit": "rpm",
+            "default": "$profile.brush",
+            "min": -300,
+            "max": -100,
+            "tunable": true,
+            "text": "brush speed: a preset name or turns per minute (-300 to -100; minus = cleaning direction)"
+          }
+        },
+        "needs": [
+          "screw_dirty",
+          "safe_pose_known",
+          "robot_connected",
+          "tool_drive_enabled"
+        ],
+        "keeps": [
+          "force_below_hard_limit",
+          "total_force_below_limit"
+        ],
+        "results_in": [
+          "needs_inspection",
+          "tool_stopped",
+          "at_camera_pose",
+          "in_air"
+        ],
+        "clears": [
+          "image_available",
+          "at_safe_pose"
+        ],
+        "success": [
+          "tool_stopped",
+          "at_camera_pose"
+        ],
+        "failures": [
+          "no_safe_pose",
+          "hover_ik_wrong",
+          "tare_failed",
+          "contact_not_found",
+          "force_above_hard_limit",
+          "total_force_above_limit",
+          "lift_off_failed",
+          "motion_failed",
+          "drive_fault",
+          "invalid_parameters",
+          "setup_error"
+        ],
+        "recovery": {
+          "force_above_hard_limit": [
+            "G-TOOL-02",
+            "ask_operator"
+          ],
+          "total_force_above_limit": [
+            "G-TOOL-02",
+            "ask_operator"
+          ],
+          "lift_off_failed": [
+            "G-TOOL-02",
+            "G-MOT-07",
+            "ask_operator"
+          ],
+          "any": [
+            "G-TOOL-02",
+            "ask_operator"
+          ]
+        },
+        "tries": 1,
+        "profiles": {
+          "wax": [
+            {
+              "force_n": 45.0,
+              "dwell_s": 8.0,
+              "brush": "wax"
+            },
+            {
+              "force_n": 50.0,
+              "dwell_s": 12.0,
+              "brush": -280
+            }
+          ]
+        },
+        "binding": {
+          "python": "kraft2r.robot:NeuraRobotAdapter.run_clean_screw_skill",
+          "state": "exists"
+        }
+      },
+      {
+        "id": "C-401",
+        "level": 4,
+        "name": "Clean wax",
+        "status": "verified",
+        "summary": "Make every chosen screw free of wax: look at each one, clean it if it is dirty, and look again, until it is clean or the attempts are used up.",
+        "uses": [
+          "C-R-01",
+          "C-R-02",
+          "C-R-03",
+          "C-R-04",
+          "C-R-06"
+        ],
+        "inputs": {
+          "targets": {
+            "type": "screw_id_list",
+            "default": "all",
+            "text": "which screws (all = every screw in screws.json)"
+          },
+          "review_mode": {
+            "type": "enum",
+            "values": [
+              "off",
+              "on_the_loop",
+              "in_the_loop"
+            ],
+            "default": "off",
+            "text": "how much a person checks the results (see Operator review)"
+          }
+        },
+        "needs": [
+          "robot_connected",
+          "scene_ready",
+          "classifier_reachable"
+        ],
+        "results_in": [
+          "screw_clean"
+        ],
+        "success": [
+          "screw_clean"
+        ],
+        "failures": [
+          "still_dirty_after_retry",
+          "precondition_not_met",
+          "success_not_met"
+        ],
+        "recovery": {
+          "still_dirty_after_retry": [
+            "ask_operator"
+          ],
+          "any": [
+            "stop_safely"
+          ]
+        },
+        "tries": 1,
+        "binding": {
+          "python": "main:run_demonstrator",
+          "state": "exists"
+        }
+      }
+    ]
+  },
+  "plans_file": {
+    "plans": {
+      "version": "1.0",
+      "registry_version": "5.0"
+    },
+    "recipes": {
+      "G-BS-01": {
+        "run_as": "binding",
+        "steps": [
+          {
+            "skill": "G-MOT-01",
+            "args": {
+              "goal": "$target.hover_pose",
+              "stop_on_force": "$input.guard_force"
+            }
+          },
+          {
+            "skill": "G-MOT-02",
+            "args": {
+              "goal": "$target.screw_pose",
+              "speed": "$input.descend_speed",
+              "stop_on_force": "$input.contact_force"
+            }
+          }
+        ]
+      },
+      "G-BS-03": {
+        "run_as": "binding",
+        "steps": [
+          {
+            "skill": "G-MOT-05",
+            "args": {
+              "offset": {
+                "z": "$input.distance"
+              },
+              "frame": "base",
+              "speed": "$input.speed"
+            }
+          }
+        ]
+      },
+      "C-301": {
+        "run_as": "binding",
+        "steps": [
+          {
+            "skill": "C-M-101",
+            "args": {
+              "target": "$input.target"
+            }
+          },
+          {
+            "skill": "C-M-102",
+            "args": {
+              "approach": "$input.approach"
+            }
+          },
+          {
+            "skill": "G-SNS-01"
+          },
+          {
+            "skill": "C-S-101",
+            "args": {
+              "target": "$input.target"
+            }
+          },
+          {
+            "skill": "C-BS-201",
+            "when": "review_mode_on"
+          }
+        ]
+      },
+      "C-302": {
+        "run_as": "binding",
+        "steps": [
+          {
+            "skill": "G-MOT-01",
+            "args": {
+              "goal": "$target.safe_pose",
+              "speed": 10.0
+            }
+          },
+          {
+            "skill": "C-T-101",
+            "args": {
+              "preset": "$input.brush"
+            }
+          },
+          {
+            "skill": "G-FRC-01"
+          },
+          {
+            "skill": "G-BS-01",
+            "args": {
+              "target": "$input.target"
+            }
+          },
+          {
+            "skill": "G-BS-02",
+            "args": {
+              "force": "$input.force",
+              "dwell": "$input.dwell"
+            }
+          },
+          {
+            "skill": "G-TOOL-02"
+          },
+          {
+            "skill": "G-BS-03"
+          },
+          {
+            "skill": "G-MOT-01",
+            "args": {
+              "goal": "$target.safe_pose",
+              "speed": 10.0
+            }
+          },
+          {
+            "skill": "G-FRC-01"
+          },
+          {
+            "skill": "G-MOT-01",
+            "args": {
+              "goal": "$target.camera_pose",
+              "speed": 10.0
+            }
+          }
+        ]
+      }
+    },
+    "reference_plans": {
+      "C-401": {
+        "for_each": "target",
+        "in": "$input.targets",
+        "do": [
+          {
+            "skill": "C-301",
+            "args": {
+              "target": "$target"
+            }
+          },
+          {
+            "if": "screw_clean",
+            "then": [
+              {
+                "action": "next_target"
+              }
+            ]
+          },
+          {
+            "repeat": {
+              "profiles": "C-302.wax",
+              "do": [
+                {
+                  "skill": "C-302",
+                  "args": {
+                    "target": "$target",
+                    "profile": "$attempt.profile"
+                  }
+                },
+                {
+                  "skill": "C-301",
+                  "args": {
+                    "target": "$target",
+                    "approach": "direct"
+                  }
+                }
+              ],
+              "until": "screw_clean",
+              "otherwise": [
+                {
+                  "fail": "still_dirty_after_retry"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

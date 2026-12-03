@@ -1,6 +1,8 @@
 # Skill Registry
 
-A shared, real-time registry for the robot capability model. It organizes skills in a five-level hierarchy, from hardware resources up to complete task plans. Approved team members can browse, add, edit and export skills from the browser, and every change appears for everyone straight away.
+A shared, real-time registry for the robot capability model of the Kraft2R cleaning cell. It organizes skills in a five-level hierarchy, from hardware resources up to complete task plans. Approved team members can browse, add, edit and export skills from the browser, and every change appears for everyone straight away.
+
+The page holds the same registry the Kraft2R pipeline reads (`kraft2r/registry/registry.yaml` and `plans.yaml`). Every change is checked against the same rules kraft2r uses before it is saved, so an input above a hard limit, an unknown condition or a broken plan cannot be stored.
 
 **Live site:** https://sanjujacob.github.io/skill-registry/
 
@@ -31,7 +33,10 @@ A shared, real-time registry for the robot capability model. It organizes skills
 - **Open viewing:** anyone with the link can browse and download the registry, with no account needed.
 - **Approved editors only:** only accounts the admin has approved can sign in and make changes. Anyone else who tries to sign in is signed straight back out, and their attempt appears for the admin to approve.
 - **Edit history:** each skill records who last edited it and when.
-- **Import and export:** load or download the full registry as YAML or JSON.
+- **Structured editing:** inputs with unit, range and meaning, outputs, conditions and failure codes picked from the vocabulary, recovery chains, profiles, code bindings. The vocabulary and the fixed plans can be edited too.
+- **Checks before saving:** the same rules as `kraft2r/skill_registry.py`; a change that would add a problem cannot be saved.
+- **Admin-only safety values:** the version and the hard limits can only be changed by the admin.
+- **Exchange with kraft2r:** "Download for kraft2r" saves one bundle file; kraft2r checks it again and writes its YAML files from it.
 - **Folder auto-save (optional):** in Chrome, Edge or Brave, link a local folder to write YAML and JSON copies on every change.
 - **Light and dark themes.**
 
@@ -59,7 +64,8 @@ The app is a single static HTML page with no build step and no server to maintai
 
 | Collection | Contents | Who can access |
 |---|---|---|
-| `skills` | One document per skill | Read: everyone. Write: admin and approved editors |
+| `skills` | One document per skill: the skill as in registry.yaml, stored as JSON text in `json` (keeps the field order), plus `id`, `registry` (generic or cleaning), `level`, `name`, `status`, `order` | Read: everyone. Write: admin and approved editors |
+| `config` | `vocabulary` (conditions, failure codes, actions), `plans` (the fixed plans), `meta` (version and hard limits) | Read: everyone. Write: editors; `meta` admin only |
 | `editors` | One document per approved user, keyed by email | Admin manages; users can read their own entry |
 | `requests` | One document per unapproved sign-in attempt, keyed by email | Created automatically on a rejected sign-in; admin reviews |
 
@@ -67,11 +73,27 @@ The app is a single static HTML page with no build step and no server to maintai
 
 ```
 skill-registry/
-├── index.html   The complete application (UI, logic, Firebase connection)
-└── README.md    This file
+├── index.html                    The complete application (UI, checks, Firebase connection)
+├── kraft2r-skill-registry.json   The Kraft2R registry, loaded by "Load Kraft2R registry"
+├── firestore.rules               Security rules: publish them in the Firebase console
+└── README.md                     This file
 ```
 
-> The Firestore security rules aren't stored in this repository. They're maintained by the admin and published directly in the **Firebase console → Firestore Database → Rules**.
+> The rules in `firestore.rules` take effect only after they are published in the **Firebase console → Firestore Database → Rules**.
+
+## Using the registry in kraft2r
+
+Changes in the browser do not reach the robot by themselves:
+
+1. Click **Download for kraft2r**. This saves `kraft2r-skill-registry.json`.
+2. In the kraft2r folder run:
+   ```bash
+   python -m kraft2r.skill_registry registry/registry.yaml --from-bundle kraft2r-skill-registry.json        --write-json registry/registry.json --write-html registry/registry.html
+   ```
+   It checks everything again and only then writes `registry.yaml` and `plans.yaml`.
+3. Run the kraft2r tests.
+
+To send a registry from kraft2r to the site, write a bundle with `--write-bundle kraft2r-skill-registry.json` and use **Import bundle** (or replace the file in this repository and use **Load Kraft2R registry**).
 
 ## Access model
 

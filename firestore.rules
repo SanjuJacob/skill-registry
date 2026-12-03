@@ -1,0 +1,86 @@
+rules_version = '2';
+
+// Paste this into Firebase console → Firestore Database → Rules → Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    // The one admin: approves who may edit. Keep in sync with ADMIN_EMAIL in index.html.
+    function isAdmin() {
+      return signedIn() && request.auth.token.email == 'sanjujacob03@gmail.com';
+    }
+    // The admin plus everyone the admin has approved.
+    function isEditor() {
+      return isAdmin()
+        || (signedIn() && exists(/databases/$(database)/documents/editors/$(request.auth.token.email)));
+    }
+    function isSelf(email) {
+      return signedIn() && request.auth.token.email == email;
+    }
+    // Every write must be stamped with the editor's own email and the server time,
+    // so "Last edited by" can't be faked.
+    function stamped() {
+      return request.resource.data.updatedBy == request.auth.token.email
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    // One document per skill. Anyone can view; only the admin and approved editors can change.
+    // The skill itself is stored as JSON text in "json" (as in kraft2r's registry.yaml).
+    match /skills/{docId} {
+      allow read: if true;
+
+      allow create, update: if isEditor() && stamped()
+        && request.resource.data.keys().hasOnly(
+             ['id', 'registry', 'level', 'name', 'status', 'order', 'json', 'updatedBy', 'updatedAt'])
+        && request.resource.data.id is string
+        && request.resource.data.id.size() > 0
+        && request.resource.data.id.size() <= 100
+        && request.resource.data.registry in ['generic', 'cleaning']
+        && request.resource.data.level is int
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 200
+        && request.resource.data.json is string
+        && request.resource.data.json.size() <= 100000;
+
+      allow delete: if isEditor();
+    }
+
+    // Registry-wide parts:
+    //   vocabulary  conditions, failure codes, operator actions   (editors)
+    //   plans       the fixed plans (plans.yaml)                   (editors)
+    //   meta        version and hard limits                        (admin only)
+    match /config/{name} {
+      allow read: if true;
+
+      allow create, update: if stamped()
+        && ((name in ['vocabulary', 'plans'] && isEditor()) || (name == 'meta' && isAdmin()))
+        && request.resource.data.keys().hasOnly(['name', 'json', 'updatedBy', 'updatedAt'])
+        && request.resource.data.name == name
+        && request.resource.data.json is string
+        && request.resource.data.json.size() <= 500000;
+
+      allow delete: if isAdmin();
+    }
+
+    // Approved editors, keyed by email. Only the admin can grant or remove access.
+    match /editors/{email} {
+      allow read: if isAdmin() || isSelf(email);
+      allow write: if isAdmin();
+    }
+
+    // Sign-in attempts by unapproved accounts, keyed by email; the page records one, then signs them out.
+    // People can only create a request for themselves.
+    match /requests/{email} {
+      allow read: if isAdmin() || isSelf(email);
+      allow create: if isSelf(email)
+        && request.resource.data.keys().hasOnly(['email', 'name', 'requestedAt'])
+        && request.resource.data.email == email
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 200
+        && request.resource.data.requestedAt == request.time;
+      allow delete: if isAdmin() || isSelf(email);
+    }
+  }
+}
