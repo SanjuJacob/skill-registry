@@ -471,7 +471,7 @@ body:not(.is-admin) .admin-only{display:none}
 "use strict";
 /* ── Registry checks: the same rules as kraft2r/skill_registry.py (validate), so a
    change that kraft2r would reject cannot be saved here. kraft2r checks again on import. ── */
-const LEVELS=[0,1,2,3,4],STATUSES=['draft','active','verified','deprecated'];
+const LEVELS=[0,1,2,3,4],STATUSES=['draft','active','deprecated'];
 const INPUT_TYPES=['float','int','bool','string','enum','image','offset','pose','pose_or_joints','screw_id','screw_id_list','preset_or_rpm','profile_ref'];
 const OUTPUT_TYPES=['float','int','bool','string','enum','image','pose','joints','wrench'];
 const INPUT_KEYS=['type','unit','default','min','max','tunable','values','text'];
@@ -629,7 +629,7 @@ function validateAll(R,P){
       const w=`steps[${i}]`,c=S[st.skill];
       if(!c){p(`${w}: unknown skill '${st.skill}'`);return}
       if(c.level===0||c.level>=s.level)p(`${w}: ${c.id} is L${c.level}; steps must call lower levels (not L0)`);
-      if(['draft','deprecated'].includes(c.status)&&['active','verified'].includes(s.status))p(`${w}: calls ${c.status} skill ${c.id}`);
+      if(['draft','deprecated'].includes(c.status)&&s.status==='active')p(`${w}: calls ${c.status} skill ${c.id}`);
       if(st.when!=null&&!(st.when in conds))p(`${w}: when '${st.when}' is not a condition`);
       for(const[n,val]of Object.entries(st.args||{})){
         if(!(n in(c.inputs||{})))p(`${w}: ${c.id} has no input '${n}'`);
@@ -701,7 +701,7 @@ function toggleTheme(){applyTheme(document.documentElement.getAttribute('data-th
 
 /* ── Level / status meta (same as the live app) ── */
 const LV={resource:{lbl:'L0 · Resource',ico:'🔧',lk:'l0'},elementary:{lbl:'L1 · Elementary',ico:'⚡',lk:'l1'},basic:{lbl:'L2 · Basic',ico:'⚙',lk:'l2'},composite:{lbl:'L3 · Composite',ico:'🔄',lk:'l3'},task:{lbl:'L4 · Task plan',ico:'📋',lk:'l4'}};
-const ST={ready:['var(--surf3)','var(--muted)','var(--bdr2)'],verified:['var(--green-bg)','var(--green-t)','var(--green-bdr)'],active:['var(--blue-bg)','var(--blue-t)','var(--blue-bdr)'],draft:['var(--amber-bg)','var(--amber-t)','var(--amber-bdr)'],deprecated:['var(--red-bg)','var(--red-t)','var(--red-bdr)']};
+const ST={ready:['var(--surf3)','var(--muted)','var(--bdr2)'],active:['var(--blue-bg)','var(--blue-t)','var(--blue-bdr)'],draft:['var(--amber-bg)','var(--amber-t)','var(--amber-bdr)'],deprecated:['var(--red-bg)','var(--red-t)','var(--red-bdr)']};
 const LEVEL_KEYS=['resource','elementary','basic','composite','task'];
 function esc(v){return String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 function lvb(l){const v=LV[l]||LV.resource;return`<span class="badge" style="background:var(--${v.lk}-bg);color:var(--${v.lk}-t);border-color:var(--${v.lk}-bdr)">${v.lbl}</span>`}
@@ -1084,7 +1084,7 @@ function renderGuide(){
     <tr><td>Bar at the bottom</td><td>which piece of code runs the skill, and whether that code exists yet.</td></tr></table></div>
   <div class="gcard"><h2>Words used on this page</h2>
     <table class="gtbl">
-    <tr><td>status</td><td><b>draft</b> = described but not usable yet · <b>active</b> = usable · <b>verified</b> = tested on the real cell · <b>deprecated</b> = old, kept for reference</td></tr>
+    <tr><td>status</td><td><b>draft</b> = described but not usable yet · <b>active</b> = usable · <b>deprecated</b> = old, kept for reference</td></tr>
     <tr><td>tunable</td><td>the AI planner may change this value, within the allowed range</td></tr>
     <tr><td>only inside another skill</td><td>the skill runs only as part of a bigger one (for safety), never on its own</td></tr>
     <tr><td>one block</td><td>the code runs it in one go; it cannot be split into parts</td></tr>
