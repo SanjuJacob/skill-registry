@@ -1652,7 +1652,8 @@ function publish(){
   clearTimeout(connTimer);
   const cfg={},cmeta={};
   for(const r of cfgRows){try{cfg[r.name]=JSON.parse(r.json)}catch(e){}cmeta[r.name]={by:r.updatedBy,at:r.updatedAt?r.updatedAt.toDate():null}}
-  const rows=skillRows.filter(r=>typeof r.json==='string').sort((a,b)=>(a.order??0)-(b.order??0)||String(a.id).localeCompare(String(b.id)));
+  /* Shown in ascending ID order (natural: G-SNS-09 before G-SNS-10), within each level; IDs are never renumbered, so a deleted ID simply leaves a gap */
+  const rows=skillRows.filter(r=>typeof r.json==='string').sort((a,b)=>String(a.id).localeCompare(String(b.id),'en',{numeric:true}));
   const old=skillRows.length-rows.length;
   const reg={registry:cfg.meta||{},vocabulary:cfg.vocabulary||{conditions:{},failures:{},actions:{},initial_state:[]},generic:[],cleaning:[]};
   const meta={};orders={};
